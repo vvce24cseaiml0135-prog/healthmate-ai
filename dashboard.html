@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Dashboard – HealthMate AI</title>
+  <meta name="description" content="AI-Based Patient Health Analysis and Doctor Consultation Platform Dashboard.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="dashboard-page">
+
+  <div class="dashboard-layout">
+    <!-- Sidebar Backdrop for Mobile Screens -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- ======================================================================
+         Requirement 6: Navigation Sidebar (8 Items)
+         ====================================================================== -->
+    <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <a href="/dashboard" class="brand-logo" id="sidebarBrandLink" aria-label="HealthMate AI Home">
+          <div class="brand-icon-wrapper" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </div>
+          <div class="brand-title">
+            <span>HealthMate</span>
+            <span class="brand-ai-badge">AI</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <!-- Sidebar Patient Mini Card -->
+      <div class="sidebar-user-card" id="sidebarUserCard" title="View Patient Profile">
+        <div class="sidebar-user-avatar dynamic-avatar-initial" aria-hidden="true">AM</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name dynamic-patient-name">Alex Morgan</div>
+          <div class="sidebar-user-id" id="sidebarUserId">ID: HM-DEMO01</div>
+        </div>
+      </div>
+
+      <!-- Clean 8-Item Sidebar Navigation + Logout -->
+      <nav class="sidebar-nav" aria-label="Dashboard Sidebar Links">
+        <a href="/dashboard" class="sidebar-link active" data-nav="dashboard" id="navSidebarDashboard">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/>
+            <rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
+          </svg>
+          <span data-i18n="navDashboard">Dashboard</span>
+        </a>
+
+        <a href="/ai-analysis" class="sidebar-link" data-nav="ai-analysis" id="navSidebarAI">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span data-i18n="navAIAnalysis">AI Health Analysis</span>
+        </a>
+
+        <a href="/ai-chat" class="sidebar-link" data-nav="ai-chat" id="navSidebarAIChat">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>AI Chat</span>
+        </a>
+
+        <a href="/doctors" class="sidebar-link" data-nav="find-doctors" id="navSidebarDoctors">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span data-i18n="navDoctors">Doctors</span>
+        </a>
+
+        <a href="/history" class="sidebar-link" data-nav="health-history" id="navSidebarHistory">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/>
+          </svg>
+          <span data-i18n="navHistory">Health History</span>
+        </a>
+
+        <a href="/reminders" class="sidebar-link" data-nav="smart-reminders" id="navSidebarReminders">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span data-i18n="navReminders">Smart Reminders</span>
+        </a>
+
+        <a href="/emergency" class="sidebar-link" data-nav="emergency" id="navSidebarEmergency">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+            <polygon points="12 2 2 22 22 22 12 2"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span data-i18n="navEmergency" style="color: #dc2626; font-weight: 600;">Emergency Help</span>
+        </a>
+
+        <a href="/profile" class="sidebar-link" data-nav="my-profile" id="navSidebarProfile">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span data-i18n="navProfile">Profile Settings</span>
+        </a>
+
+        <a href="/logout" class="sidebar-link sidebar-link-logout" data-nav="logout" id="navSidebarLogout">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span data-i18n="navLogout">Logout</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer Helpline -->
+      <div class="sidebar-footer">
+        <div class="sidebar-help-card">
+          <div class="help-title">24/7 Clinical Triage</div>
+          <div class="help-text">Direct physician helpline</div>
+          <div class="help-number">1-800-432-5842</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         Main Dashboard Content Area
+         ====================================================================== -->
+    <div class="dashboard-main-area" id="overview">
+      
+      <!-- Top Navigation Bar -->
+      <header class="dashboard-topbar" role="banner">
+        <div class="topbar-left">
+          <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="topbar-breadcrumb">
+            <span>HealthMate AI</span>
+            <span>/</span>
+            <span class="crumb-active">Patient Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Language Switcher (Feature 3) -->
+          <div class="lang-switcher" aria-label="Language Selector">
+            <button class="lang-switch-btn active" data-lang="en">EN</button>
+            <button class="lang-switch-btn" data-lang="kn">ಕನ್ನಡ</button>
+          </div>
+
+          <!-- Emergency Help Button (Feature 6) -->
+          <a href="/emergency" class="btn-emergency-topbar" title="Emergency Help">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 2 22 22 22 12 2"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span data-i18n="emergencyHelp">Emergency Help</span>
+          </a>
+
+          <div class="date-badge" id="currentDateBadge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="topbarDateText">Today</span>
+          </div>
+
+          <!-- Patient Pill with Direct Profile Trigger -->
+          <div class="patient-profile-pill" id="headerProfilePill" title="View & Edit Patient Profile">
+            <div class="patient-avatar-circle dynamic-avatar-initial" aria-hidden="true">AM</div>
+            <span class="patient-name-display dynamic-patient-name">Alex Morgan</span>
+          </div>
+
+          <a href="/register" class="btn btn-secondary" id="btnHeaderRegisterNew" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;" title="Register New Patient">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="22" y1="11" x2="16" y2="11"/>
+            </svg>
+            <span>Register New</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Body Container -->
+      <main class="dashboard-content" role="main">
+
+        <!-- Notice Banner for Unregistered/Preview Patients -->
+        <div id="demoNoticeBanner" class="demo-banner" style="display: none;">
+          <div class="demo-banner-content">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>
+              <strong>Sample Profile Active:</strong> You are currently viewing a demonstration profile. Complete the <a href="/register" id="linkToRegistration" style="font-weight: 700; text-decoration: underline; color: #1d4ed8;">Patient Registration Form</a> to load your real personal health record.
+            </span>
+          </div>
+          <span class="demo-tag"><span class="demo-dot"></span> Demo Data</span>
+        </div>
+
+        <!-- ====================================================================
+             Requirement 1 & 2: Welcome Message & Patient Profile Card
+             ==================================================================== -->
+        <section class="welcome-grid" aria-label="Welcome and Profile Summary">
+          
+          <!-- Requirement 1: Welcome Message with registered patient's name -->
+          <div class="welcome-hero-card">
+            <div>
+              <div class="demo-tag" style="margin-bottom: 0.75rem;">
+                <span class="demo-dot"></span> Certified Clinical Companion
+              </div>
+              <h1 class="welcome-hero-title">
+                Welcome back, <span class="dynamic-patient-name" id="welcomePatientName">Alex Morgan</span> 👋
+              </h1>
+              <p class="welcome-hero-subtitle">
+                Here is your comprehensive daily health overview, clinical progress charts, and personalized care plan.
+              </p>
+            </div>
+
+            <div class="welcome-hero-footer">
+              <button class="btn btn-primary" id="btnHeroEnterData">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span>Log Today's Health Data</span>
+              </button>
+              <button class="btn btn-secondary" id="btnHeroAskAI">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>View AI Recommendations</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Requirement 2: Patient Profile Card showing Name, Age, Sex, Location, Primary Concern -->
+          <div class="patient-profile-card" id="patientProfileCard" aria-label="Patient Profile Card">
+            <div>
+              <div class="profile-card-header">
+                <h2>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span>Patient Profile</span>
+                </h2>
+                <span class="badge badge-primary" id="profileStatusBadge">Verified Patient</span>
+              </div>
+
+              <!-- Profile Fields Display -->
+              <div class="profile-fields-grid">
+                <!-- Name -->
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Full Name</span>
+                  <span class="profile-field-value dynamic-profile-name" id="profileCardName">Alex Morgan</span>
+                </div>
+
+                <!-- Age -->
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Age</span>
+                  <span class="profile-field-value" id="profileCardAge">29 yrs</span>
+                </div>
+
+                <!-- Sex -->
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Sex</span>
+                  <span class="profile-field-value" id="profileCardSex">Prefer not to say</span>
+                </div>
+
+                <!-- Location -->
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Location</span>
+                  <span class="profile-field-value" id="profileCardLocation">San Francisco, CA</span>
+                </div>
+
+                <!-- Primary Concern -->
+                <div class="profile-field-item" style="grid-column: span 2;">
+                  <span class="profile-field-label">Primary Health Concern</span>
+                  <span class="profile-field-value concern-value" id="profileCardConcern">Sleep Problems</span>
+                </div>
+
+                <!-- Patient UID & Email -->
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Patient ID</span>
+                  <span class="profile-field-value" id="profileCardId" style="font-family: monospace; font-size: 0.85rem; color: var(--primary-700);">HM-DEMO01</span>
+                </div>
+
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Email</span>
+                  <span class="profile-field-value" id="profileCardEmail" style="font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis;">alex.morgan@example.com</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Actions -->
+            <div class="profile-card-footer">
+              <button class="btn btn-secondary" id="btnEditProfile" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span>Edit Profile</span>
+              </button>
+              <a href="/login" class="btn btn-outline" id="btnReRegister" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
+                <span>Switch Patient</span>
+              </a>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ====================================================================
+             Requirement 7: Daily Wellness Tip
+             ==================================================================== -->
+        <section class="wellness-tip-card" id="dailyWellnessTipCard" aria-label="Daily Wellness Tip">
+          <div class="tip-content-wrapper">
+            <div class="tip-icon-circle" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+              </svg>
+            </div>
+            <div>
+              <div class="tip-label" id="tipCategory">Daily Wellness Tip • Restorative Health</div>
+              <div class="tip-text-body" id="tipTextBody">
+                "Hydration primes cellular energy: Aim to drink 500ml of water right after waking to kickstart metabolism and promote cognitive alertness."
+              </div>
+            </div>
+          </div>
+          <button class="tip-action-btn" id="btnNextTip" title="Read another evidence-based tip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Next Tip</span>
+          </button>
+        </section>
+
+        <!-- ====================================================================
+             Requirement 5: Quick Action Buttons (5 Buttons)
+             ==================================================================== -->
+        <section class="quick-actions-section" aria-label="Quick Actions">
+          <div class="section-header-row">
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              <span>Quick Actions</span>
+            </h2>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">One-click clinical tasks</span>
+          </div>
+
+          <div class="quick-actions-grid">
+            <!-- 1. Enter Today's Health Data -->
+            <button class="quick-action-btn" id="btnActionEnterData" type="button">
+              <div class="quick-action-icon blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </div>
+              <span class="quick-action-label">Enter Today's Health Data</span>
+            </button>
+
+            <!-- 2. Analyse My Health with AI -->
+            <button class="quick-action-btn" id="btnActionAnalyzeAI" type="button">
+              <div class="quick-action-icon indigo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+              </div>
+              <span class="quick-action-label">Analyse My Health with AI</span>
+            </button>
+
+            <!-- 3. View Health Reports -->
+            <button class="quick-action-btn" id="btnActionViewReports" type="button">
+              <div class="quick-action-icon teal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+              </div>
+              <span class="quick-action-label">View Health Reports</span>
+            </button>
+
+            <!-- 4. Find a Doctor -->
+            <button class="quick-action-btn" id="btnActionFindDoctor" type="button">
+              <div class="quick-action-icon green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <span class="quick-action-label">Find a Doctor</span>
+            </button>
+
+            <!-- 5. My Appointments -->
+            <button class="quick-action-btn" id="btnActionAppointments" type="button">
+              <div class="quick-action-icon purple">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+              <span class="quick-action-label">My Appointments</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             Requirement 3: Today's Health Overview (5 Cards)
+             Water Intake, Sleep Duration, Daily Steps, Exercise Duration, Weight
+             ==================================================================== -->
+        <section class="overview-section" id="today-health" aria-label="Today's Health Overview">
+          <div class="section-header-row">
+            <div>
+              <h2>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <span>Today's Health Overview</span>
+              </h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+                Click any metric card or "Enter Today's Health Data" to record your live daily values.
+              </p>
+            </div>
+            <span class="demo-tag" id="overviewDemoBadge">
+              <span class="demo-dot"></span> Demo Data
+            </span>
+          </div>
+
+          <div class="overview-grid">
+            <!-- 1. Water Intake Card -->
+            <div class="health-card" id="cardWater" title="Click to log water intake">
+              <div>
+                <div class="health-card-header">
+                  <span class="health-card-title">Water Intake</span>
+                  <div class="health-card-icon blue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="health-card-body">
+                  <div class="health-card-value">
+                    <span id="valWater">2.4</span><span class="health-card-unit">L</span>
+                  </div>
+                  <div class="health-card-goal">Daily Goal: 3.0 Liters</div>
+                  <div class="health-progress-track">
+                    <div class="health-progress-bar blue" id="barWater" style="width: 80%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="health-card-footer">
+                <span id="statusWater">80% reached</span>
+                <span class="demo-tag" id="badgeWater"><span class="demo-dot"></span> Demo</span>
+              </div>
+            </div>
+
+            <!-- 2. Sleep Duration Card -->
+            <div class="health-card" id="cardSleep" title="Click to log sleep duration">
+              <div>
+                <div class="health-card-header">
+                  <span class="health-card-title">Sleep Duration</span>
+                  <div class="health-card-icon purple">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="health-card-body">
+                  <div class="health-card-value">
+                    <span id="valSleep">7.5</span><span class="health-card-unit">hrs</span>
+                  </div>
+                  <div class="health-card-goal">Target: 8.0 hrs • Quality 88%</div>
+                  <div class="health-progress-track">
+                    <div class="health-progress-bar purple" id="barSleep" style="width: 93%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="health-card-footer">
+                <span id="statusSleep">Deep sleep: 2h 10m</span>
+                <span class="demo-tag" id="badgeSleep"><span class="demo-dot"></span> Demo</span>
+              </div>
+            </div>
+
+            <!-- 3. Daily Steps Card -->
+            <div class="health-card" id="cardSteps" title="Click to log daily steps">
+              <div>
+                <div class="health-card-header">
+                  <span class="health-card-title">Daily Steps</span>
+                  <div class="health-card-icon green">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="health-card-body">
+                  <div class="health-card-value">
+                    <span id="valSteps">8,420</span><span class="health-card-unit">steps</span>
+                  </div>
+                  <div class="health-card-goal">Goal: 10,000 steps</div>
+                  <div class="health-progress-track">
+                    <div class="health-progress-bar green" id="barSteps" style="width: 84%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="health-card-footer">
+                <span id="statusSteps">5.8 km • 380 kcal</span>
+                <span class="demo-tag" id="badgeSteps"><span class="demo-dot"></span> Demo</span>
+              </div>
+            </div>
+
+            <!-- 4. Exercise Duration Card -->
+            <div class="health-card" id="cardExercise" title="Click to log exercise duration">
+              <div>
+                <div class="health-card-header">
+                  <span class="health-card-title">Exercise Duration</span>
+                  <div class="health-card-icon amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"/>
+                      <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="health-card-body">
+                  <div class="health-card-value">
+                    <span id="valExercise">45</span><span class="health-card-unit">mins</span>
+                  </div>
+                  <div class="health-card-goal">Target: 60 mins active</div>
+                  <div class="health-progress-track">
+                    <div class="health-progress-bar amber" id="barExercise" style="width: 75%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="health-card-footer">
+                <span id="statusExercise">Cardio & Mobility</span>
+                <span class="demo-tag" id="badgeExercise"><span class="demo-dot"></span> Demo</span>
+              </div>
+            </div>
+
+            <!-- 5. Weight Card (if entered) -->
+            <div class="health-card" id="cardWeight" title="Click to log weight">
+              <div>
+                <div class="health-card-header">
+                  <span class="health-card-title">Weight</span>
+                  <div class="health-card-icon rose">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9"/>
+                      <polyline points="12 7 12 12 15 15"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="health-card-body">
+                  <div class="health-card-value">
+                    <span id="valWeight">68.5</span><span class="health-card-unit">kg</span>
+                  </div>
+                  <div class="health-card-goal" id="weightBmiText">BMI: 22.4 (Normal Range)</div>
+                  <div class="health-progress-track">
+                    <div class="health-progress-bar rose" id="barWeight" style="width: 68%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="health-card-footer">
+                <span id="statusWeight">-0.3 kg this week</span>
+                <span class="demo-tag" id="badgeWeight"><span class="demo-dot"></span> Demo</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             Feature 2: Weekly Health Comparison (Current vs Previous Week)
+             Explicitly NOT a medical risk score.
+             ==================================================================== -->
+        <section class="weekly-comp-card" id="weekly-lifestyle-comparison" aria-label="Weekly Lifestyle Comparison">
+          <div class="weekly-comp-header">
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <span data-i18n="weeklyComparisonTitle">Weekly Lifestyle Comparison</span>
+              </h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;" data-i18n="weeklyComparisonSubtitle">
+                Comparing your current 7-day habits against the previous 7 days to spot healthy lifestyle patterns.
+              </p>
+            </div>
+            <span class="badge badge-primary">7-Day Retrospective</span>
+          </div>
+
+          <!-- Strict Non-Medical Risk Score Disclaimer -->
+          <div class="weekly-comp-disclaimer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span data-i18n="weeklyComparisonDisclaimer">
+              Notice: This comparison highlights lifestyle habit variances over time and is NOT a medical risk score or clinical diagnosis.
+            </span>
+          </div>
+
+          <!-- 4 Comparison Metric Boxes -->
+          <div class="comp-metric-grid">
+            <!-- 1. Sleep Comparison -->
+            <div class="comp-metric-box">
+              <div class="comp-metric-title" data-i18n="vitalSleep">Sleep Duration</div>
+              <div class="comp-values-row">
+                <span class="comp-current-val" id="compValSleepCurrent">7.4 hrs</span>
+                <span class="comp-diff-tag diff-positive" id="compBadgeSleep">+0.6 hrs</span>
+              </div>
+              <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 4px;" id="compValSleepPrev">Prev: 6.8 hrs</div>
+              <div class="comp-explanation" id="compDescSleep" data-i18n="comparisonSleepExplanation">
+                Sleep duration change reflects your recent sleep routine consistency.
+              </div>
+            </div>
+
+            <!-- 2. Water Comparison -->
+            <div class="comp-metric-box">
+              <div class="comp-metric-title" data-i18n="vitalWater">Water Intake</div>
+              <div class="comp-values-row">
+                <span class="comp-current-val" id="compValWaterCurrent">2.6 L</span>
+                <span class="comp-diff-tag diff-positive" id="compBadgeWater">+0.4 L</span>
+              </div>
+              <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 4px;" id="compValWaterPrev">Prev: 2.2 L</div>
+              <div class="comp-explanation" id="compDescWater" data-i18n="comparisonWaterExplanation">
+                Hydration tracking shows how well you are meeting daily fluid targets.
+              </div>
+            </div>
+
+            <!-- 3. Steps Comparison -->
+            <div class="comp-metric-box">
+              <div class="comp-metric-title" data-i18n="vitalSteps">Daily Steps</div>
+              <div class="comp-values-row">
+                <span class="comp-current-val" id="compValStepsCurrent">8,850</span>
+                <span class="comp-diff-tag diff-positive" id="compBadgeSteps">+1,100</span>
+              </div>
+              <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 4px;" id="compValStepsPrev">Prev: 7,750</div>
+              <div class="comp-explanation" id="compDescSteps" data-i18n="comparisonStepsExplanation">
+                Step count comparison shows changes in everyday physical mobility.
+              </div>
+            </div>
+
+            <!-- 4. Exercise Comparison -->
+            <div class="comp-metric-box">
+              <div class="comp-metric-title" data-i18n="vitalExercise">Exercise Duration</div>
+              <div class="comp-values-row">
+                <span class="comp-current-val" id="compValExerciseCurrent">38 min</span>
+                <span class="comp-diff-tag diff-positive" id="compBadgeExercise">+8 min</span>
+              </div>
+              <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 4px;" id="compValExercisePrev">Prev: 30 min</div>
+              <div class="comp-explanation" id="compDescExercise" data-i18n="comparisonExerciseExplanation">
+                Active workout duration helps evaluate your weekly aerobic routine.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             Requirement 4: Health Progress Section with Weekly Charts
+             ==================================================================== -->
+        <section class="charts-section" id="health-history" aria-label="Health Progress and Weekly Charts">
+          <div class="charts-card">
+            <div class="section-header-row" style="margin-bottom: 0.75rem;">
+              <div>
+                <h2>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/>
+                  </svg>
+                  <span>Health Progress & Weekly Charts</span>
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+                  7-day retrospective wellness trends across activity, recovery, and hydration.
+                </p>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="demo-tag"><span class="demo-dot"></span> Demo Data (Past 7 Days)</span>
+                <!-- Chart Tab Switcher -->
+                <div class="charts-tabs" role="tablist">
+                  <button class="chart-tab-btn active" id="tabChartSteps" role="tab" aria-selected="true">
+                    Steps & Activity
+                  </button>
+                  <button class="chart-tab-btn" id="tabChartSleepWater" role="tab" aria-selected="false">
+                    Sleep & Hydration
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Summary Metric Pills -->
+            <div class="chart-summary-pills">
+              <div class="summary-pill">
+                <span class="summary-pill-label">7-Day Avg Steps</span>
+                <span class="summary-pill-val" id="pillAvgSteps">8,640 <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">/day</span></span>
+              </div>
+              <div class="summary-pill">
+                <span class="summary-pill-label">Avg Sleep Duration</span>
+                <span class="summary-pill-val" id="pillAvgSleep">7.6 <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">hrs</span></span>
+              </div>
+              <div class="summary-pill">
+                <span class="summary-pill-label">Avg Water Intake</span>
+                <span class="summary-pill-val" id="pillAvgWater">2.5 <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">L/day</span></span>
+              </div>
+              <div class="summary-pill">
+                <span class="summary-pill-label">Total Active Time</span>
+                <span class="summary-pill-val" id="pillTotalExercise">315 <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">mins</span></span>
+              </div>
+            </div>
+
+            <!-- Chart Display Canvas Container -->
+            <div class="chart-display-container">
+              <div class="chart-tooltip" id="chartTooltip">Tooltip info</div>
+              <div class="svg-chart-wrapper" id="svgChartContainer">
+                <!-- Clean, interactive SVG chart dynamically injected here -->
+              </div>
+              
+              <div class="chart-legend" id="chartLegend">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: var(--primary-500);"></span>
+                  <span id="legendLabel1">Daily Steps</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #10b981;"></span>
+                  <span id="legendLabel2">Daily Goal (10,000)</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             Compact Multi-Page Module Summary Cards (Separate Dedicated Pages)
+             ==================================================================== -->
+        <section class="dashboard-summary-grid" aria-label="Module Quick Summaries">
+          <!-- Recent AI Analysis Summary -->
+          <div class="summary-module-card sky-accent">
+            <div>
+              <div class="summary-module-header">
+                <h2 class="summary-module-title">AI Health Analysis</h2>
+                <span class="accent-pink-pill">Gemini / Claude</span>
+              </div>
+              <p class="summary-module-desc" style="margin-top: 0.65rem;">
+                Generate personalized general wellness insights from your age, concern, sleep, hydration, food, and activity data.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="/ai-analysis" class="btn btn-primary" style="text-decoration: none;">Open AI Analysis &rarr;</a>
+              <a href="/ai-chat" class="btn-pink-soft">Open AI Chat</a>
+            </div>
+          </div>
+
+          <!-- Upcoming Smart Reminders Summary -->
+          <div class="summary-module-card pink-accent">
+            <div>
+              <div class="summary-module-header">
+                <h2 class="summary-module-title">Upcoming Reminders</h2>
+                <span class="badge badge-primary">Active Schedules</span>
+              </div>
+              <p class="summary-module-desc" style="margin-top: 0.65rem;">
+                Stay on top of your medicine, water intake, exercise, sleep, and daily health routine alerts with browser notifications.
+              </p>
+            </div>
+            <a href="/reminders" class="btn btn-secondary" style="text-decoration: none;">Manage Smart Reminders &rarr;</a>
+          </div>
+
+          <!-- Recent Health History Summary -->
+          <div class="summary-module-card sky-accent">
+            <div>
+              <div class="summary-module-header">
+                <h2 class="summary-module-title">Recent Health History</h2>
+                <span class="badge badge-primary">PDF Reports</span>
+              </div>
+              <p class="summary-module-desc" style="margin-top: 0.65rem;">
+                Review your 7-day, 30-day, or custom date logs, view comparative lifestyle graphs, and export PDF wellness reports.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="/history" class="btn btn-secondary" style="text-decoration: none;">View Health History &rarr;</a>
+              <a href="/tracker" class="btn btn-secondary" style="text-decoration: none;">Daily Tracker</a>
+            </div>
+          </div>
+
+          <!-- Doctor Consultation Summary -->
+          <div class="summary-module-card pink-accent">
+            <div>
+              <div class="summary-module-header">
+                <h2 class="summary-module-title">Doctor Consultations</h2>
+                <span class="accent-pink-pill">Verified Doctors</span>
+              </div>
+              <p class="summary-module-desc" style="margin-top: 0.65rem;">
+                Discover verified specialists by specialization, location, and fee, book appointments, and manage shared consent.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href="/doctors" class="btn btn-primary" style="text-decoration: none;">Find Doctors &rarr;</a>
+              <a href="/appointments" class="btn btn-secondary" style="text-decoration: none;">My Appointments</a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Site Footer -->
+      <footer class="site-footer" role="contentinfo">
+        <div class="container footer-content" style="max-width: 1400px; padding: 1.5rem 2rem;">
+          <div>
+            &copy; 2026 HealthMate AI Inc. All rights reserved. Platform for Wellness & Health Management.
+          </div>
+          <div class="footer-links">
+            <a href="/register" id="footerRegisterLink">Register New Patient</a>
+            <a href="#overview">Back to Top</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#support">Support</a>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: Enter Today's Health Data
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalEnterData" role="dialog" aria-modal="true" aria-labelledby="modalEnterDataTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalEnterDataTitle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>Enter Today's Health Data</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modalEnterData" aria-label="Close modal">✕</button>
+      </div>
+      <form id="formHealthData">
+        <div class="modal-body">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            Record your actual health parameters for today. Your dashboard cards and progress will update immediately.
+          </p>
+
+          <div class="form-group-modal">
+            <label for="inputModalWater">Water Intake (Liters)</label>
+            <input type="number" step="0.1" min="0" max="10" id="inputModalWater" class="form-input-modal" placeholder="e.g. 2.5" value="2.4" required>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="inputModalSleep">Sleep Duration (Hours)</label>
+            <input type="number" step="0.1" min="0" max="24" id="inputModalSleep" class="form-input-modal" placeholder="e.g. 7.5" value="7.5" required>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="inputModalSteps">Daily Steps</label>
+            <input type="number" step="1" min="0" max="100000" id="inputModalSteps" class="form-input-modal" placeholder="e.g. 8420" value="8420" required>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="inputModalExercise">Exercise Duration (Minutes)</label>
+            <input type="number" step="1" min="0" max="720" id="inputModalExercise" class="form-input-modal" placeholder="e.g. 45" value="45" required>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="inputModalWeight">Weight (kg) — Optional</label>
+            <input type="number" step="0.1" min="20" max="300" id="inputModalWeight" class="form-input-modal" placeholder="e.g. 68.5" value="68.5">
+          </div>
+        </div>
+
+        <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+          <a href="/tracker" class="btn btn-outline" id="btnOpenFullTrackerModal" style="font-size: 0.82rem; text-decoration: none;">Open Full Daily Health Tracker →</a>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary" data-close-modal="modalEnterData">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Health Data</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: AI Health Analysis Status
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalAIStatus" role="dialog" aria-modal="true" aria-labelledby="modalAIStatusTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalAIStatusTitle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span>AI Health Analysis Engine</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modalAIStatus" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align: center; padding: 1rem 0;">
+          <div style="width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; background: var(--primary-100); color: var(--primary-700); display: flex; align-items: center; justify-content: center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </div>
+          <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+            AI Engine Ready for Model Integration
+          </h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.25rem;">
+            HealthMate AI's patient intake and biomarker ingestion pipeline is fully active. Live AI model inference with Gemini will be enabled in the upcoming release.
+          </p>
+
+          <div style="background: var(--surface-alt); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; text-align: left; font-size: 0.85rem;">
+            <div style="font-weight: 700; color: var(--primary-800); margin-bottom: 0.35rem;">Ingested Patient Parameters:</div>
+            <div>• Registered Concern: <strong id="modalConcernDisplay">Sleep Problems</strong></div>
+            <div>• Hydration Level: <strong id="modalWaterDisplay">2.4 L</strong></div>
+            <div>• Sleep Duration: <strong id="modalSleepDisplay">7.5 hrs</strong></div>
+            <div>• Daily Activity: <strong id="modalStepsDisplay">8,420 steps</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnScrollToAIInsights">View Personalized Recommendations</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: View Health Reports
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalReports" role="dialog" aria-modal="true" aria-labelledby="modalReportsTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalReportsTitle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Patient Health Summary Report</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modalReports" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="border-bottom: 1px dashed var(--border-subtle); padding-bottom: 1rem; margin-bottom: 1rem;">
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">HealthMate Clinical Record</div>
+          <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);" class="dynamic-patient-name">Alex Morgan</h4>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);" id="reportMetaInfo">Age: 29 • Primary Focus: Sleep Problems</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.88rem;">
+          <div style="display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle);">
+            <span style="color: var(--text-secondary);">Hydration 7-Day Adherence</span>
+            <strong style="color: var(--success);">84% Optimal</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle);">
+            <span style="color: var(--text-secondary);">Average Sleep Quality</span>
+            <strong style="color: var(--primary-700);">7.6 hrs/night</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle);">
+            <span style="color: var(--text-secondary);">Activity Adherence</span>
+            <strong style="color: var(--primary-700);">8,640 steps/day</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle);">
+            <span style="color: var(--text-secondary);">BMI Status</span>
+            <strong>22.4 (Healthy Normal)</strong>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.25rem; font-size: 0.8rem; color: var(--text-muted); background: #f8fafc; padding: 0.75rem; border-radius: var(--radius-sm);">
+          Report generated for clinical consultation and patient self-management. Verified by HealthMate AI diagnostic guidelines.
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="/history" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+          📊 Open Health History &amp; PDF Report Hub →
+        </a>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalReports">Close</button>
+          <a href="/history" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+            <span>Download Official PDF Report</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: My Appointments
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalAppointments" role="dialog" aria-modal="true" aria-labelledby="modalAppointmentsTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalAppointmentsTitle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>My Scheduled Appointments</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modalAppointments" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="appointmentsList" style="display: flex; flex-direction: column; gap: 1rem;">
+          <!-- Appointment Item 1 -->
+          <div style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; background: var(--surface-alt);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <strong style="color: var(--text-main); font-size: 0.95rem;">Dr. Sarah Jenkins, MD</strong>
+              <span class="badge badge-success">Confirmed</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--primary-700); font-weight: 600;">Internal & Preventive Medicine</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.35rem;">
+              📅 Friday, Nov 21, 2026 at 10:30 AM • Telehealth Video Call
+            </div>
+          </div>
+
+          <!-- Appointment Item 2 -->
+          <div style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; background: #ffffff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <strong style="color: var(--text-main); font-size: 0.95rem;">Dr. Robert Fox, MD</strong>
+              <span class="badge badge-primary">Follow-up Requested</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--primary-700); font-weight: 600;">Sleep Medicine & Neurologist</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.35rem;">
+              📅 Tuesday, Nov 25, 2026 at 2:00 PM • Video Consultation
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modalAppointments">Close</button>
+        <button type="button" class="btn btn-primary" id="btnBookNewAppointmentModal">Book New Consultation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: My Profile (View & Edit Registered Patient Details)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalProfile" role="dialog" aria-modal="true" aria-labelledby="modalProfileTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalProfileTitle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Patient Profile & Registration</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modalProfile" aria-label="Close modal">✕</button>
+      </div>
+      <form id="formEditProfile">
+        <div class="modal-body">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            Update your registered patient parameters. Changes will synchronize with your dashboard and clinical session.
+          </p>
+
+          <div class="form-group-modal">
+            <label for="editFullName">Full Name</label>
+            <input type="text" id="editFullName" class="form-input-modal" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group-modal">
+              <label for="editAge">Age</label>
+              <input type="number" min="1" max="120" id="editAge" class="form-input-modal" required>
+            </div>
+            <div class="form-group-modal">
+              <label for="editSex">Sex</label>
+              <select id="editSex" class="form-input-modal" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="editPrimaryConcern">Primary Health Concern</label>
+            <select id="editPrimaryConcern" class="form-input-modal" required>
+              <option value="General Wellness">General Wellness</option>
+              <option value="Sleep Problems">Sleep Problems</option>
+              <option value="Stress Management">Stress Management</option>
+              <option value="Weight Management">Weight Management</option>
+              <option value="Nutrition">Nutrition</option>
+              <option value="Physical Fitness">Physical Fitness</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="editLocation">Location (City, State)</label>
+            <input type="text" id="editLocation" class="form-input-modal" required>
+          </div>
+
+          <div class="form-group-modal">
+            <label for="editEmail">Email Address (Optional)</label>
+            <input type="email" id="editEmail" class="form-input-modal">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalProfile">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: Logout Confirmation
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalLogout" role="dialog" aria-modal="true" aria-labelledby="modalLogoutTitle">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="modalLogoutTitle" style="color: var(--danger);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Confirm Logout</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modalLogout" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.5;">
+          Are you sure you want to log out of your HealthMate AI dashboard?
+        </p>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.5rem;">
+          You can return to the registration page to register as a new patient or log back into your existing record.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modalLogout">Stay on Dashboard</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmLogout" style="background: var(--danger); border-color: var(--danger);">
+          Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notice Container -->
+  <div class="toast-notice" id="dashboardToast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toastMessage">Action completed successfully</span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/reminders.js"></script>
+  <script src="/static/js/chatbot.js"></script>
+</body>
+</html>

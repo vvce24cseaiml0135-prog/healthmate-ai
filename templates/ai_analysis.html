@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Health Analysis – HealthMate AI</title>
+  <meta name="description" content="Personalised AI-powered wellness insights from your health data.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/ai_analysis.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="ai-page">
+
+<div class="ai-layout">
+  <!-- Sidebar Backdrop (mobile) -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- ====================================================================
+       Navigation Sidebar (identical structure to dashboard & tracker)
+       ==================================================================== -->
+  <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+    <div class="sidebar-header">
+      <a href="/dashboard" class="brand-logo" id="sidebarBrandLink" aria-label="HealthMate AI Home">
+        <div class="brand-icon-wrapper" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>HealthMate</span>
+          <span class="brand-ai-badge">AI</span>
+        </div>
+      </a>
+      <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+    </div>
+
+    <!-- Patient Mini Card -->
+    <div class="sidebar-user-card" id="sidebarUserCard">
+      <div class="sidebar-user-avatar dynamic-avatar-initial" aria-hidden="true">AM</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name dynamic-patient-name">Alex Morgan</div>
+        <div class="sidebar-user-id" id="sidebarUserId">ID: HM-DEMO01</div>
+      </div>
+    </div>
+
+    <!-- 8-Item Sidebar Navigation -->
+    <nav class="sidebar-nav" aria-label="Navigation Links">
+      <!-- 1. Dashboard -->
+      <a href="/dashboard" class="sidebar-link" data-nav="dashboard" id="navSidebarDashboard">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/>
+          <rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+
+      <!-- 2. Daily Health Tracker -->
+      <a href="/tracker" class="sidebar-link" data-nav="daily-tracker" id="navSidebarTracker">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>Daily Health Tracker</span>
+      </a>
+
+      <!-- 3. AI Health Analysis (Active) -->
+      <a href="/ai-analysis" class="sidebar-link active" data-nav="ai-analysis" id="navSidebarAI">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <span>AI Health Analysis</span>
+        <span class="sidebar-badge">Gemini</span>
+      </a>
+
+      <!-- 4. Health History -->
+      <a href="/history" class="sidebar-link" data-nav="health-history" id="navSidebarHistory">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/>
+        </svg>
+        <span>Health History</span>
+        <span class="sidebar-badge" style="background: #e0f2fe; color: #0369a1;">PDF</span>
+      </a>
+
+      <!-- 5. Find Doctors -->
+      <a href="/doctors" class="sidebar-link" data-nav="find-doctors" id="navSidebarDoctors">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Find Doctors</span>
+      </a>
+
+      <!-- 6. My Appointments -->
+      <a href="/appointments" class="sidebar-link" data-nav="my-appointments" id="navSidebarAppointments">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>My Appointments</span>
+      </a>
+
+      <a href="/ai-chat" class="sidebar-link" data-nav="ai-chat" id="navSidebarAIChat">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>AI Chat</span>
+      </a>
+
+      <a href="/reminders" class="sidebar-link" data-nav="smart-reminders" id="navSidebarReminders">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Smart Reminders</span>
+      </a>
+
+      <a href="/emergency" class="sidebar-link" data-nav="emergency" id="navSidebarEmergency">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+          <polygon points="12 2 2 22 22 22 12 2"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span style="color: #dc2626;">Emergency Help</span>
+      </a>
+
+      <!-- 7. Profile Settings -->
+      <a href="/profile" class="sidebar-link" data-nav="my-profile" id="navSidebarProfile">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile Settings</span>
+      </a>
+
+      <!-- 8. Logout -->
+      <a href="/logout" class="sidebar-link sidebar-link-logout" data-nav="logout" id="navSidebarLogout">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </a>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="sidebar-help-card">
+        <div class="help-title">24/7 Clinical Triage</div>
+        <div class="help-text">Direct physician helpline</div>
+        <div class="help-number">1-800-432-5842</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================================================================
+       Main Content Area
+       ==================================================================== -->
+  <div class="ai-main-content">
+
+    <!-- Top Header Bar -->
+    <header class="ai-topbar" role="banner">
+      <div class="ai-topbar-left">
+        <button class="mobile-menu-btn" id="mobileSidebarOpen" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="ai-page-title">AI Health Analysis &mdash; <span>Powered by Gemini</span></div>
+      </div>
+      <div class="ai-topbar-right">
+        <a href="/tracker" class="btn btn-secondary" style="font-size:0.82rem;padding:0.45rem 1rem;">
+          + Log Today's Data
+        </a>
+        <a href="/dashboard" class="btn btn-secondary" style="font-size:0.82rem;padding:0.45rem 1rem;">
+          Dashboard
+        </a>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <div class="ai-body">
+
+      <!-- ── Hero Banner ─────────────────────────────────────────────── -->
+      <section class="ai-hero" aria-label="AI Health Analysis Introduction">
+        <div class="ai-hero-text">
+          <h1>🤖 Personalised AI Wellness Analysis</h1>
+          <p>Your lifestyle data is analysed by Google Gemini AI to generate general wellness insights.
+             This is <strong>not</strong> a medical diagnosis — always consult a qualified doctor for clinical advice.</p>
+        </div>
+        <div class="ai-hero-actions">
+          <button class="btn-analyse" id="btnAnalyse" aria-label="Run AI health analysis">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+            Analyse My Health
+          </button>
+        </div>
+      </section>
+
+      <!-- ── API Key Missing Notice ──────────────────────────────────── -->
+      <div class="api-key-notice" id="apiKeyNotice" role="alert">
+        <h3>⚙️ Gemini API Key Not Configured</h3>
+        <p>
+          To run real AI analysis, add your Gemini API key to a <code>.env</code> file in the project root:<br>
+          <code>GEMINI_API_KEY=your_key_here</code><br><br>
+          Get a free key at <strong>aistudio.google.com</strong>. Once set, restart the Flask server.
+        </p>
+        <button class="btn-analyse" id="btnAnalyse2" onclick="document.getElementById('btnAnalyse').click()" style="font-size:0.82rem;padding:0.6rem 1.4rem;box-shadow:none;">
+          Run Demo Analysis (No API Key)
+        </button>
+      </div>
+
+      <!-- ── Safety Disclaimer ───────────────────────────────────────── -->
+      <div class="ai-safety-banner" role="note">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div>
+          <strong>Important Safety Notice:</strong> This AI analysis is for <strong>general wellness awareness only</strong>.
+          It does not diagnose diseases, prescribe medication, or replace professional medical advice.
+          If you experience concerning symptoms, please consult a qualified healthcare professional immediately.
+          AI-generated insights are based on self-reported lifestyle data and may not reflect your complete health status.
+        </div>
+      </div>
+
+      <!-- ── Input Data Summary Card ─────────────────────────────────── -->
+      <div class="ai-input-card">
+        <div class="ai-input-card-header">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Data Being Analysed (from your profile &amp; tracker)
+          </h2>
+          <span class="badge badge-primary" id="dataCompletenessBadge">Loading…</span>
+        </div>
+        <div class="ai-input-grid">
+          <div class="ai-input-pill"><span class="pill-label">Age</span>              <span class="pill-value" id="pillAge">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Sex</span>              <span class="pill-value" id="pillSex">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Primary Concern</span> <span class="pill-value" id="pillConcern">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Water Intake</span>    <span class="pill-value" id="pillWater">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Sleep Duration</span>  <span class="pill-value" id="pillSleep">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Daily Steps</span>     <span class="pill-value" id="pillSteps">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Exercise</span>        <span class="pill-value" id="pillExercise">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Food Habits</span>     <span class="pill-value" id="pillFood">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Stress Level</span>    <span class="pill-value" id="pillStress">—</span></div>
+          <div class="ai-input-pill"><span class="pill-label">Mood</span>            <span class="pill-value" id="pillMood">—</span></div>
+        </div>
+      </div>
+
+      <!-- ── Empty Placeholder (before first analysis) ───────────────── -->
+      <div class="ai-placeholder" id="aiPlaceholder">
+        <div class="ai-placeholder-icon">🧠</div>
+        <h3>No Analysis Yet</h3>
+        <p>Click <strong>"Analyse My Health"</strong> above to generate your personalised wellness report using Gemini AI.
+           Make sure you have logged at least one entry in the Daily Health Tracker.</p>
+        <div style="margin-top:1.5rem;">
+          <a href="/tracker" class="btn btn-secondary" style="display:inline-flex;gap:0.5rem;align-items:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Log Health Data First
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Loading Overlay ────────────────────────────────────────────── -->
+      <div class="ai-loading-overlay" id="aiLoadingOverlay" role="status" aria-live="polite">
+        <div class="ai-loading-spinner" aria-hidden="true"></div>
+        <div class="ai-loading-title">Gemini AI is Analysing Your Health Data…</div>
+        <div class="ai-loading-steps" id="aiLoadingStep">Reading your health profile…</div>
+        <div class="ai-loading-progress">
+          <div class="ai-loading-bar" id="aiLoadingBar"></div>
+        </div>
+      </div>
+
+      <!-- ── Error Box ──────────────────────────────────────────────────── -->
+      <div class="ai-error-box" id="aiErrorBox" role="alert">
+        <h3>⚠️ Analysis Could Not Be Completed</h3>
+        <p id="aiErrorMsg">An unexpected error occurred. Please try again.</p>
+        <button class="btn-analyse" onclick="document.getElementById('btnAnalyse').click()"
+                style="margin-top:1rem;font-size:0.85rem;padding:0.6rem 1.5rem;box-shadow:none;">
+          Retry Analysis
+        </button>
+      </div>
+
+      <!-- ================================================================
+           AI RESULTS (shown after successful analysis)
+           ================================================================ -->
+      <div class="ai-results-container" id="aiResultsContainer">
+
+        <!-- Results Meta Bar -->
+        <div class="ai-results-meta">
+          <div class="ai-results-meta-left">
+            <span class="badge badge-success">✅ Analysis Complete</span>
+            <span class="ai-timestamp" id="aiTimestamp"></span>
+            <span class="ai-timestamp" id="aiModelUsed" style="color:var(--primary-600);"></span>
+          </div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <button class="btn-save-analysis" id="btnSaveAnalysis" style="display:none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Save Analysis
+            </button>
+            <button class="btn-analyse" id="btnRefreshAnalysis"
+                    style="font-size:0.82rem;padding:0.6rem 1.4rem;box-shadow:none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              New Analysis
+            </button>
+          </div>
+        </div>
+
+        <!-- ① Overall Wellness Score Card -->
+        <div class="ai-score-card">
+          <div class="ai-score-circle">
+            <span class="ai-score-number" id="aiScoreNumber">—</span>
+            <span class="ai-score-label" id="aiScoreGrade">Score</span>
+          </div>
+          <div class="ai-score-text">
+            <h2 id="aiScoreTitle">Your Wellness Overview</h2>
+            <p id="aiScoreDesc"></p>
+          </div>
+        </div>
+
+        <!-- ② – ⑥ Analysis Cards Grid (2 col) -->
+        <div class="ai-cards-grid">
+
+          <!-- Sleep Pattern Analysis -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon purple">🌙</div>
+              <div>
+                <div class="ai-card-title">Sleep Pattern Analysis</div>
+                <div class="ai-card-subtitle">Rest quality &amp; consistency</div>
+              </div>
+              <span class="ai-card-status status-info" id="aiSleepStatus">Analysing…</span>
+            </div>
+            <div class="ai-card-body" id="aiSleepContent"></div>
+          </div>
+
+          <!-- Hydration Analysis -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon blue">💧</div>
+              <div>
+                <div class="ai-card-title">Hydration Analysis</div>
+                <div class="ai-card-subtitle">Daily water intake &amp; goals</div>
+              </div>
+              <span class="ai-card-status status-info" id="aiHydrationStatus">Analysing…</span>
+            </div>
+            <div class="ai-card-body" id="aiHydrationContent"></div>
+          </div>
+
+          <!-- Physical Activity Analysis -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon green">🏃</div>
+              <div>
+                <div class="ai-card-title">Physical Activity Analysis</div>
+                <div class="ai-card-subtitle">Steps, exercise &amp; movement</div>
+              </div>
+              <span class="ai-card-status status-info" id="aiActivityStatus">Analysing…</span>
+            </div>
+            <div class="ai-card-body" id="aiActivityContent"></div>
+          </div>
+
+          <!-- Food Habit Observations -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon orange">🥗</div>
+              <div>
+                <div class="ai-card-title">Food Habit Observations</div>
+                <div class="ai-card-subtitle">Nutrition &amp; dietary patterns</div>
+              </div>
+              <span class="ai-card-status status-info" id="aiFoodStatus">Analysing…</span>
+            </div>
+            <div class="ai-card-body" id="aiFoodContent"></div>
+          </div>
+
+          <!-- Stress & Mood Observations -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon teal">🧘</div>
+              <div>
+                <div class="ai-card-title">Stress &amp; Mood Observations</div>
+                <div class="ai-card-subtitle">Emotional &amp; mental wellbeing</div>
+              </div>
+              <span class="ai-card-status status-info" id="aiStressStatus">Analysing…</span>
+            </div>
+            <div class="ai-card-body" id="aiStressContent"></div>
+          </div>
+
+        </div><!-- /ai-cards-grid -->
+
+        <!-- ⑦ ⑧ Positives & Improvements (side by side) -->
+        <div class="ai-cards-row-2">
+          <!-- Positive Lifestyle Habits -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon green">✅</div>
+              <div>
+                <div class="ai-card-title">Positive Lifestyle Habits</div>
+                <div class="ai-card-subtitle">What you are doing well</div>
+              </div>
+            </div>
+            <ul class="ai-insight-list" id="aiPositivesList"></ul>
+          </div>
+
+          <!-- Areas That May Need Improvement -->
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-icon orange">📈</div>
+              <div>
+                <div class="ai-card-title">Areas That May Need Improvement</div>
+                <div class="ai-card-subtitle">Focus areas for better wellness</div>
+              </div>
+            </div>
+            <ul class="ai-insight-list" id="aiImprovementsList"></ul>
+          </div>
+        </div>
+
+        <!-- ⑨ Daily Wellness Suggestions (full-width green card) -->
+        <div class="ai-suggestions-card">
+          <div class="ai-card-header">
+            <div class="ai-card-icon green">💡</div>
+            <div>
+              <div class="ai-card-title">Simple Daily Wellness Suggestions</div>
+              <div class="ai-card-subtitle">Practical lifestyle tips — not medical prescriptions</div>
+            </div>
+            <span class="ai-card-status status-good">AI Generated</span>
+          </div>
+          <div class="suggestions-grid" id="aiSuggestionsList"></div>
+        </div>
+
+        <!-- ⑩ Weekly Progress Summary -->
+        <div class="ai-progress-card">
+          <div class="ai-card-header" style="border-bottom:1px solid var(--border-subtle);padding-bottom:0.85rem;margin-bottom:0;">
+            <div class="ai-card-icon sky">📊</div>
+            <div>
+              <div class="ai-card-title">Weekly Progress Summary</div>
+              <div class="ai-card-subtitle">Goal achievement across key wellness dimensions</div>
+            </div>
+            <span class="ai-card-status status-info">7-Day View</span>
+          </div>
+          <div id="aiProgressBars" style="display:flex;flex-direction:column;gap:0.85rem;margin-top:1.25rem;"></div>
+        </div>
+
+      </div><!-- /ai-results-container -->
+
+      <!-- ── Saved Analyses History ──────────────────────────────────── -->
+      <div class="ai-history-card">
+        <div class="ai-card-header" style="border-bottom:1px solid var(--border-subtle);padding-bottom:0.85rem;margin-bottom:0;">
+          <div class="ai-card-icon indigo">📁</div>
+          <div>
+            <div class="ai-card-title">Saved Analyses</div>
+            <div class="ai-card-subtitle">Your previous AI wellness reports</div>
+          </div>
+          <button class="btn-delete-history" id="btnClearHistory" style="margin-left:auto;font-size:0.78rem;padding:0.4rem 0.9rem;">
+            Clear All
+          </button>
+        </div>
+        <div class="ai-history-list" id="aiHistoryList"></div>
+      </div>
+
+    </div><!-- /ai-body -->
+  </div><!-- /ai-main-content -->
+</div><!-- /ai-layout -->
+
+<!-- Toast Notification -->
+<div class="ai-toast" id="aiToast"></div>
+
+<!-- Scripts -->
+<script src="/static/js/ai_analysis.js"></script>
+<script src="/static/js/translations.js"></script>
+<script src="/static/js/chatbot.js"></script>
+</body>
+</html>

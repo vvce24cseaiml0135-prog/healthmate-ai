@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Health Reminders – HealthMate AI</title>
+  <meta name="description" content="Manage medicine, water intake, exercise, sleep, and general health routine reminders with real browser notifications.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="reminders-page">
+
+  <div class="module-layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Clean 8-Item Sidebar Navigation + Logout -->
+    <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <a href="/dashboard" class="brand-logo">
+          <div class="brand-icon-wrapper" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+          </div>
+          <div class="brand-title"><span>HealthMate</span><span class="brand-ai-badge">AI</span></div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span data-i18n="navDashboard">Dashboard</span></a>
+        <a href="/ai-analysis" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span data-i18n="navAIAnalysis">AI Health Analysis</span></a>
+        <a href="/ai-chat" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Chat</span></a>
+        <a href="/doctors" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="navDoctors">Doctors</span></a>
+        <a href="/history" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg><span data-i18n="navHistory">Health History</span></a>
+        <a href="/reminders" class="sidebar-link active"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="navReminders">Smart Reminders</span></a>
+        <a href="/emergency" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><polygon points="12 2 2 22 22 22 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="navEmergency" style="color: #dc2626;">Emergency Help</span></a>
+        <a href="/profile" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="navProfile">Profile Settings</span></a>
+        <a href="/logout" class="sidebar-link sidebar-link-logout"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="navLogout">Logout</span></a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Open sidebar">☰</button>
+          <div class="page-title-box">
+            <h1 class="page-title" data-i18n="remindersTitle">Smart Health Reminders</h1>
+            <p class="page-subtitle">Medicine, water intake, exercise, sleep, and general health routine schedules.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="lang-switcher">
+            <button class="lang-switch-btn active" data-lang="en">EN</button>
+            <button class="lang-switch-btn" data-lang="kn">ಕನ್ನಡ</button>
+          </div>
+          <button type="button" class="btn-pink-soft" id="btnEnableBrowserNotifications">
+            🔔 Enable Browser Notifications
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content" style="padding: 1.5rem;">
+        <!-- Hero Banner -->
+        <div class="reminders-hero">
+          <div>
+            <h1 data-i18n="remindersTitle">Smart Health Reminders</h1>
+            <p style="opacity: 0.95; max-width: 620px; margin: 0;">
+              Add, edit, complete, or toggle reminders for your daily health routine. Browser notifications are dispatched only when your scheduled date and time arrives.
+            </p>
+            <div id="browserNotificationStatus" style="margin-top: 8px; font-size: 0.82rem; opacity: 0.9;">
+              Browser Notification Permission: Checking...
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btnOpenAddReminderModal" style="background: #ffffff; color: #0284c7; font-weight: 700;">
+            + Add Reminder
+          </button>
+        </div>
+
+        <!-- Filter Tabs: All / Active / Completed -->
+        <div style="display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-primary reminder-filter-btn active" data-filter="all">All Reminders</button>
+            <button type="button" class="btn btn-secondary reminder-filter-btn" data-filter="active">Active</button>
+            <button type="button" class="btn btn-secondary reminder-filter-btn" data-filter="completed">Completed</button>
+          </div>
+          <div style="font-size: 0.82rem; color: #64748b;">
+            Medication alerts are strictly based on schedules entered by you or your doctor.
+          </div>
+        </div>
+
+        <!-- Reminders Grid -->
+        <div class="reminders-grid" id="remindersListAll">
+          <div style="color: #64748b;">Loading reminders...</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Reminder Modal -->
+  <div class="modal-backdrop" id="modalAddReminder" style="display: none;">
+    <div class="modal-container" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 id="modalReminderHeading">Add Health Reminder</h3>
+        <button type="button" class="modal-close-btn" id="btnCloseAddReminderModal">&times;</button>
+      </div>
+      <form id="formAddReminder" style="padding: 1.5rem;">
+        <input type="hidden" id="editReminderId" value="">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Reminder Title *</label>
+          <input type="text" id="inputReminderTitle" class="form-input" placeholder="e.g., Drink 250ml Water or Evening Walk" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Category *</label>
+          <select id="selectReminderCategory" class="form-input">
+            <option value="medication">Medicine Reminder</option>
+            <option value="water">Water Intake Reminder</option>
+            <option value="exercise">Exercise Reminder</option>
+            <option value="sleep">Sleep Reminder</option>
+            <option value="routine">General Health Routine</option>
+          </select>
+        </div>
+
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Date (Optional for Daily)</label>
+            <input type="date" id="inputReminderDate" class="form-input">
+          </div>
+          <div class="form-group">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Time *</label>
+            <input type="time" id="inputReminderTime" class="form-input" value="09:00" required>
+          </div>
+        </div>
+
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Frequency</label>
+            <select id="selectReminderFrequency" class="form-input">
+              <option value="Daily">Daily</option>
+              <option value="Every 2 hours">Every 2 hours</option>
+              <option value="Once">Once (Selected Date)</option>
+              <option value="Weekdays">Weekdays</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Status</label>
+            <select id="selectReminderStatus" class="form-input">
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="groupReminderPrescribedBy" style="margin-bottom: 1rem;">
+          <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Entered / Prescribed By (Optional)</label>
+          <input type="text" id="inputReminderPrescribedBy" class="form-input" placeholder="e.g., Self or Dr. Sarah Jenkins">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.25rem;">
+          <button type="button" class="btn btn-secondary" id="btnCancelReminderModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background: #0284c7; color: #fff;">Save Reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/reminders.js"></script>
+</body>
+</html>

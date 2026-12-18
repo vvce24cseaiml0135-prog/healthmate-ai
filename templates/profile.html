@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Settings – HealthMate AI</title>
+  <meta name="description" content="Manage personal or practitioner profile, photo, contact details, password, and privacy settings.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="profile-page">
+
+  <div class="module-layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Clean 8-Item Sidebar Navigation + Logout -->
+    <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <a href="/dashboard" class="brand-logo">
+          <div class="brand-icon-wrapper" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+          </div>
+          <div class="brand-title"><span>HealthMate</span><span class="brand-ai-badge">AI</span></div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="profileSidebarNav">
+        <a href="/dashboard" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span data-i18n="navDashboard">Dashboard</span></a>
+        <a href="/ai-analysis" class="sidebar-link patient-only-nav"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span data-i18n="navAIAnalysis">AI Health Analysis</span></a>
+        <a href="/ai-chat" class="sidebar-link patient-only-nav"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Chat</span></a>
+        <a href="/doctors" class="sidebar-link patient-only-nav"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="navDoctors">Doctors</span></a>
+        <a href="/history" class="sidebar-link patient-only-nav"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg><span data-i18n="navHistory">Health History</span></a>
+        <a href="/reminders" class="sidebar-link patient-only-nav"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="navReminders">Smart Reminders</span></a>
+        <a href="/emergency" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><polygon points="12 2 2 22 22 22 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="navEmergency" style="color: #dc2626;">Emergency Help</span></a>
+        <a href="/profile" class="sidebar-link active"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="navProfile">Profile Settings</span></a>
+        <a href="/logout" class="sidebar-link sidebar-link-logout"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="navLogout">Logout</span></a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Open sidebar">☰</button>
+          <div class="page-title-box">
+            <h1 class="page-title" data-i18n="profileSettingsTitle">Profile Settings</h1>
+            <p class="page-subtitle">Edit your personal details, profile photo, password, and privacy preferences.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="lang-switcher">
+            <button class="lang-switch-btn active" data-lang="en">EN</button>
+            <button class="lang-switch-btn" data-lang="kn">ಕನ್ನಡ</button>
+          </div>
+          <span class="accent-pink-pill" id="profileRoleBadge">Patient Account</span>
+        </div>
+      </header>
+
+      <main class="dashboard-content" style="padding: 1.5rem; max-width: 900px;">
+        <div class="profile-tabs-nav" role="tablist">
+          <button class="profile-tab-btn active" data-tab="personal" role="tab" data-i18n="profileTabPersonal">Personal Details</button>
+          <button class="profile-tab-btn" data-tab="security" role="tab" data-i18n="profileTabSecurity">Change Password</button>
+          <button class="profile-tab-btn patient-only-tab" data-tab="privacy" role="tab" data-i18n="profileTabPrivacy">Privacy &amp; Consent</button>
+          <button class="profile-tab-btn patient-only-tab" data-tab="erasure" role="tab" data-i18n="profileTabDataErasure" style="color: #dc2626;">Request Data Deletion</button>
+        </div>
+
+        <!-- Tab 1: Personal Details (Adapts for Patient or Doctor) -->
+        <div class="profile-tab-panel active" id="tabPanel-personal">
+          <div class="summary-module-card sky-accent">
+            <!-- Profile Photo Upload & Preview -->
+            <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+              <div id="profilePhotoPreview" style="width: 72px; height: 72px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.4rem; overflow: hidden; border: 2px solid #bae6fd;">
+                AM
+              </div>
+              <div>
+                <div style="font-weight: 700; color: #0f172a; font-size: 1.05rem;" id="profileHeaderPatientName">Account Name</div>
+                <div style="font-size: 0.82rem; color: #64748b; margin-bottom: 6px;" id="profileHeaderPatientId">ID: —</div>
+                <label class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.78rem; cursor: pointer;">
+                  Upload Profile Photo
+                  <input type="file" id="inputProfilePhoto" accept="image/*" style="display: none;">
+                </label>
+              </div>
+            </div>
+
+            <!-- Patient Profile Form -->
+            <form id="formUpdateProfilePersonal">
+              <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label class="form-label" data-i18n="fullName">Full Name</label>
+                  <input type="text" id="profileInputFullName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" data-i18n="age">Age</label>
+                  <input type="number" id="profileInputAge" class="form-input" min="1" max="120" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Date of Birth</label>
+                  <input type="date" id="profileInputDob" class="form-input">
+                </div>
+              </div>
+
+              <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label class="form-label" data-i18n="sex">Sex / Gender</label>
+                  <select id="profileSelectSex" class="form-input">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" id="profileInputPhone" class="form-input" placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" data-i18n="location">Location</label>
+                  <input type="text" id="profileInputLocation" class="form-input" placeholder="City, State">
+                </div>
+              </div>
+
+              <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-group">
+                  <label class="form-label">Email Address</label>
+                  <input type="email" id="profileInputEmail" class="form-input" placeholder="patient@example.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" data-i18n="primaryConcern">Primary Health Concern</label>
+                  <input type="text" id="profileInputConcern" class="form-input">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="background: #0284c7; color: #fff;">
+                Save Changes
+              </button>
+            </form>
+
+            <!-- Doctor Profile Form (Visible only when logged in as Doctor) -->
+            <form id="formUpdateDoctorProfile" style="display: none;">
+              <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label class="form-label">Doctor Full Name</label>
+                  <input type="text" id="docProfileName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Medical Specialization</label>
+                  <input type="text" id="docProfileSpecialty" class="form-input" required>
+                </div>
+              </div>
+              <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label class="form-label">Qualifications</label>
+                  <input type="text" id="docProfileQuals" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Experience (Years)</label>
+                  <input type="number" id="docProfileExp" class="form-input" min="0" max="70">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Consultation Fee</label>
+                  <input type="number" id="docProfileFee" class="form-input" min="0">
+                </div>
+              </div>
+              <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-group">
+                  <label class="form-label">Location</label>
+                  <input type="text" id="docProfileLocation" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" id="docProfilePhone" class="form-input">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="background: #0284c7; color: #fff;">
+                Save Doctor Profile
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 2: Change Password -->
+        <div class="profile-tab-panel" id="tabPanel-security">
+          <div class="summary-module-card pink-accent">
+            <h2 class="summary-module-title">Change Password / Security PIN</h2>
+            <form id="formChangePassword" style="max-width: 480px;">
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label" data-i18n="currentPasswordLabel">Current Password / PIN</label>
+                <input type="password" id="inputCurrentPassword" class="form-input" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label" data-i18n="newPasswordLabel">New Password / PIN</label>
+                <input type="password" id="inputNewPassword" class="form-input" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label" data-i18n="confirmNewPasswordLabel">Confirm New Password</label>
+                <input type="password" id="inputConfirmNewPassword" class="form-input" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="background: #0284c7; color: #fff;" data-i18n="updatePasswordBtn">
+                Update Password
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 3: Privacy & Consent -->
+        <div class="profile-tab-panel" id="tabPanel-privacy">
+          <div class="summary-module-card sky-accent">
+            <h2 class="summary-module-title">Privacy &amp; Data Sharing Consent</h2>
+            <form id="formPrivacySettings">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+                <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                  <input type="checkbox" id="checkConsentShareReport" style="margin-top: 3px; width: 18px; height: 18px;">
+                  <div>
+                    <strong style="font-size: 0.9rem; color: #0f172a; display: block;">Explicit Clinical Report Sharing</strong>
+                    <span style="font-size: 0.78rem; color: #64748b;">Allow verified doctors to view your wellness summary only when you explicitly consent during booking.</span>
+                  </div>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-secondary">Save Privacy Preferences</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 4: GDPR Data Deletion -->
+        <div class="profile-tab-panel" id="tabPanel-erasure">
+          <div class="profile-danger-zone">
+            <h2 class="profile-danger-title" data-i18n="profileTabDataErasure">Request Permanent Data Deletion</h2>
+            <p style="font-size: 0.85rem; color: #7f1d1d; line-height: 1.5; margin-bottom: 1rem;" data-i18n="dataErasureNotice">
+              Permanently erase your patient profile, daily tracking records, and consultation history. This action is irreversible.
+            </p>
+            <button class="btn btn-danger" id="btnOpenDeleteModal" style="background: #dc2626; color: #ffffff; border: none; font-weight: 700;" data-i18n="deleteDataBtn">
+              Permanently Erase My Data
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Delete Data Confirmation Modal -->
+  <div class="modal-backdrop" id="modalDeleteDataConfirm" style="display: none;">
+    <div class="modal-container" style="max-width: 480px; border-top: 5px solid #dc2626;">
+      <div class="modal-header"><h3 style="color: #dc2626;">⚠️ Confirm Permanent Erasure</h3></div>
+      <form id="formConfirmDataDeletion" style="padding: 1.5rem;">
+        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 1rem;">Type DELETE to permanently erase your personal health data.</p>
+        <input type="text" id="inputConfirmDeleteString" class="form-input" placeholder="DELETE" required style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" id="btnCancelDeleteData">Cancel</button>
+          <button type="submit" class="btn btn-danger" style="background: #dc2626; color: #fff;">Yes, Erase Everything</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/profile.js"></script>
+</body>
+</html>

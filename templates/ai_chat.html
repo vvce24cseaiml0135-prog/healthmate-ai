@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Health Chat – HealthMate AI</title>
+  <meta name="description" content="Conversational AI wellness assistant powered by Google Gemini or Anthropic Claude Sonnet.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="ai-chat-page">
+
+  <div class="module-layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Clean 8-Item Sidebar Navigation + Logout -->
+    <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <a href="/dashboard" class="brand-logo">
+          <div class="brand-icon-wrapper" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+          </div>
+          <div class="brand-title"><span>HealthMate</span><span class="brand-ai-badge">AI</span></div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span data-i18n="navDashboard">Dashboard</span></a>
+        <a href="/ai-analysis" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span data-i18n="navAIAnalysis">AI Health Analysis</span></a>
+        <a href="/ai-chat" class="sidebar-link active"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>AI Chat</span></a>
+        <a href="/doctors" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="navDoctors">Doctors</span></a>
+        <a href="/history" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg><span data-i18n="navHistory">Health History</span></a>
+        <a href="/reminders" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="navReminders">Smart Reminders</span></a>
+        <a href="/emergency" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><polygon points="12 2 2 22 22 22 12 2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="navEmergency" style="color: #dc2626;">Emergency Help</span></a>
+        <a href="/profile" class="sidebar-link"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="navProfile">Profile Settings</span></a>
+        <a href="/logout" class="sidebar-link sidebar-link-logout"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="navLogout">Logout</span></a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Open sidebar">☰</button>
+          <div class="page-title-box">
+            <h1 class="page-title" data-i18n="chatTitle">AI Health &amp; Wellness Chat</h1>
+            <p class="page-subtitle">Ask specific health &amp; lifestyle questions with full conversation context.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="lang-switcher" aria-label="Language Selector">
+            <button class="lang-switch-btn active" data-lang="en">EN</button>
+            <button class="lang-switch-btn" data-lang="kn">ಕನ್ನಡ</button>
+          </div>
+          <span class="accent-pink-pill" id="aiChatProviderBadge">Checking AI Provider...</span>
+          <button type="button" class="btn btn-secondary" id="btnClearChatPage" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;">
+            Clear Chat
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-content" style="padding: 1.5rem; max-width: 960px; margin: 0 auto;">
+        <!-- Clinical Safety Notice -->
+        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.84rem; color: #0369a1;">
+          <strong>General Wellness Awareness Only:</strong> HealthMate AI does not diagnose diseases or prescribe medicines. For urgent symptoms, please visit <a href="/emergency" style="color: #dc2626; font-weight: 700;">Emergency Help</a> or call <strong>112</strong>.
+        </div>
+
+        <!-- Chat Card -->
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 8px 24px rgba(15,23,42,0.05); display: flex; flex-direction: column; height: 68vh; min-height: 460px; overflow: hidden;">
+          <!-- Messages Area -->
+          <div id="chatPageMessages" style="flex: 1; overflow-y: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 12px; background: #fafbfc;" role="log" aria-live="polite">
+            <div class="hm-chat-msg bot">
+              <div class="hm-chat-bubble">
+                Hello! I am your <strong>HealthMate AI Wellness Assistant</strong>. Ask me any question about sleep, hydration, nutrition, exercise, stress, or daily habits—and feel free to ask follow-up questions!
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggested Questions -->
+          <div style="display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; background: #ffffff; border-top: 1px solid #f1f5f9;">
+            <button type="button" class="hm-suggestion-chip page-suggestion-chip" data-prompt="How much water should I drink daily if I exercise 45 minutes?">💧 Hydration during exercise</button>
+            <button type="button" class="hm-suggestion-chip page-suggestion-chip" data-prompt="What bedtime routine helps improve deep sleep?">🌙 Better sleep routine</button>
+            <button type="button" class="hm-suggestion-chip page-suggestion-chip" data-prompt="Suggest a balanced vegetarian lunch for steady afternoon energy.">🥗 Balanced lunch ideas</button>
+            <button type="button" class="hm-suggestion-chip page-suggestion-chip" data-prompt="Quick 5-minute breathing exercise for work stress">🧘 Stress breathing</button>
+          </div>
+
+          <!-- Input Bar -->
+          <form id="chatPageForm" style="display: flex; gap: 10px; padding: 12px 14px; background: #ffffff; border-top: 1px solid #e2e8f0;">
+            <input type="text" id="chatPageInput" class="hm-chat-input" placeholder="Ask any wellness question or follow-up..." autocomplete="off" required />
+            <button type="submit" id="chatPageSendBtn" class="btn btn-primary" style="padding: 0 1.35rem; border-radius: 24px;">
+              Send
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/ai_chat_page.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Credential Verification Dashboard – HealthMate AI</title>
+  <meta name="description" content="Medical administrator credential audit and verification dashboard. Review, approve, or reject physician registrations to protect clinical safety.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/doctors.css">
+</head>
+<body class="admin-page">
+
+  <!-- Header -->
+  <header class="site-header" role="banner" style="background: #ffffff; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">
+    <div class="container header-container" style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; padding: 0 2rem;">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="/admin" class="brand-logo" aria-label="HealthMate AI Admin">
+          <div class="brand-icon-wrapper" aria-hidden="true" style="background: linear-gradient(135deg, #0f172a, #334155);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="brand-title">
+            <span>HealthMate</span>
+            <span class="brand-ai-badge" style="background: #0f172a;">ADMIN</span>
+          </div>
+        </a>
+        <span class="badge" style="background: #f1f5f9; color: #334155; font-size: 0.75rem; font-weight: 700;">
+          Credential Authentication Center
+        </span>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <a href="/doctors" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
+          🔍 Patient Discovery View
+        </a>
+        <a href="/appointments" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
+          📅 Appointments Hub
+        </a>
+        <a href="/doctor/portal" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
+          👨‍⚕️ Doctor Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body -->
+  <main class="module-body" role="main" style="max-width: 1400px; padding: 2rem;">
+
+    <!-- Top Headline -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <div class="hero-pill" style="display: inline-flex; margin-bottom: 0.5rem; background: #e0f2fe; color: #0369a1; border-color: #bae6fd;">
+          <span>🛡️ Medical Credentialing Authority</span>
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+          Doctor Credential Audit &amp; Verification
+        </h1>
+        <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0; max-width: 800px;">
+          Inspect practitioner medical council registration numbers, university qualifications, and clinical experience. Authenticate and approve doctors before presenting them to patients.
+        </p>
+      </div>
+
+      <button type="button" class="btn btn-secondary" id="btnRefreshAdmin" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+        <span>🔄 Refresh Verification Data</span>
+      </button>
+    </div>
+
+    <!-- Administrative Statistics Counters -->
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+          Total Registered Doctors
+        </div>
+        <div class="admin-stat-number" id="statTotalDoctors">0</div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.25rem;">Medical network applicants</div>
+      </div>
+
+      <div class="admin-stat-card" style="border-left: 4px solid #10b981;">
+        <div style="font-size: 0.82rem; font-weight: 700; color: #065f46; text-transform: uppercase;">
+          Verified Practitioners
+        </div>
+        <div class="admin-stat-number" id="statVerifiedDoctors" style="color: #047857;">0</div>
+        <div style="font-size: 0.78rem; color: #059669; margin-top: 0.25rem;">Active in patient search</div>
+      </div>
+
+      <div class="admin-stat-card" style="border-left: 4px solid #f59e0b; background: #fffbeb;">
+        <div style="font-size: 0.82rem; font-weight: 700; color: #92400e; text-transform: uppercase;">
+          Pending Review
+        </div>
+        <div class="admin-stat-number" id="statPendingDoctors" style="color: #b45309;">0</div>
+        <div style="font-size: 0.78rem; color: #92400e; margin-top: 0.25rem;">Requires administrator audit</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+          Total Consultations Booked
+        </div>
+        <div class="admin-stat-number" id="statTotalAppointments">0</div>
+        <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.25rem;">Telehealth sessions</div>
+      </div>
+    </div>
+
+    <!-- Section 1: Pending Doctor Registrations Queue -->
+    <div style="margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+          <span>⏳ Doctors Awaiting Credential Verification</span>
+          <span class="badge badge-warning" id="pendingBadgeCount">0 Pending</span>
+        </h2>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">
+          Unverified doctors are hidden from public patient discovery
+        </span>
+      </div>
+
+      <div class="admin-table-card">
+        <table class="admin-table" id="pendingTable">
+          <thead>
+            <tr>
+              <th>Doctor &amp; License No.</th>
+              <th>Specialisation</th>
+              <th>Qualifications</th>
+              <th>Experience</th>
+              <th>Location &amp; Hospital</th>
+              <th>Fee</th>
+              <th>Verification Status</th>
+              <th style="text-align: right;">Administrator Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 2: Verified Active Doctors -->
+    <div style="margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+          <span>✓ Authenticated &amp; Verified Medical Practitioners</span>
+          <span class="badge badge-success" id="verifiedBadgeCount">0 Verified</span>
+        </h2>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">
+          Currently accepting appointments on the Find Doctors page
+        </span>
+      </div>
+
+      <div class="admin-table-card">
+        <table class="admin-table" id="verifiedTable">
+          <thead>
+            <tr>
+              <th>Doctor Name</th>
+              <th>License ID</th>
+              <th>Specialisation</th>
+              <th>Qualifications</th>
+              <th>Hospital / Location</th>
+              <th>Fee</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="verifiedTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Testing Walkthrough Card -->
+    <div style="background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; margin-top: 2rem;">
+      <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+        🧪 Complete End-to-End Verification Testing Guide
+      </h3>
+      <ol style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; padding-left: 1.25rem; margin: 0;">
+        <li>Notice sample applicant <strong>Dr. Amit Sharma</strong> is in the <em>Pending Verification</em> table above and is <strong>hidden</strong> from the Find Doctors page.</li>
+        <li>Click <strong>"✓ Verify &amp; Approve Doctor"</strong> in the actions column.</li>
+        <li>Open <a href="/doctors" target="_blank" style="color: var(--primary-600); font-weight: 700;">Find Doctors</a> — Dr. Amit Sharma now appears with the green <strong>"Verified Medical Practitioner"</strong> badge and patients can book appointments with him!</li>
+        <li>To register your own custom doctor, go to <a href="/doctor/portal" target="_blank" style="color: var(--primary-600); font-weight: 700;">Doctor Portal</a> $\rightarrow$ Register, then return here to audit and approve.</li>
+      </ol>
+    </div>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer" role="contentinfo" style="margin-top: 3rem;">
+    <div class="container footer-content" style="max-width: 1400px; padding: 1.5rem 2rem; margin: 0 auto;">
+      <div>
+        &copy; 2026 HealthMate AI Inc. Clinical Governance &amp; Credential Authentication Module.
+      </div>
+      <div class="footer-links">
+        <a href="/doctors">Patient Discovery</a>
+        <a href="/appointments">Appointments</a>
+        <a href="/doctor/portal">Doctor Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast-notice" id="adminToast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="adminToastMessage">Action completed successfully</span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

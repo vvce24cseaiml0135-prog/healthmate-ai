@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health History & PDF Reports – HealthMate AI</title>
+  <meta name="description" content="Review historical daily health entries, previous AI wellness reports, comparative trend charts, and download clinical-grade PDF summaries.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN with Local Canvas Fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/js/chart-local.js"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/history.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="history-page">
+
+<div class="history-layout">
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       Navigation Sidebar (8 Items - Standard HealthMate Suite)
+       ====================================================================== -->
+  <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+    <div class="sidebar-header">
+      <a href="/dashboard" class="brand-logo" id="sidebarBrandLink" aria-label="HealthMate AI Home">
+        <div class="brand-icon-wrapper" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>HealthMate</span>
+          <span class="brand-ai-badge">AI</span>
+        </div>
+      </a>
+      <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+    </div>
+
+    <!-- Patient Profile Quick Card -->
+    <div class="sidebar-user-card" id="sidebarUserCard" title="Patient Profile">
+      <div class="sidebar-user-avatar dynamic-avatar-initial" aria-hidden="true">AM</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name dynamic-patient-name">Alex Morgan</div>
+        <div class="sidebar-user-id" id="sidebarUserId">ID: HM-DEMO01</div>
+      </div>
+    </div>
+
+    <!-- 8 Sidebar Links -->
+    <nav class="sidebar-nav" aria-label="Navigation Links">
+      <!-- 1. Dashboard -->
+      <a href="/dashboard" class="sidebar-link" data-nav="dashboard" id="navSidebarDashboard">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="9"/>
+          <rect x="14" y="3" width="7" height="5"/>
+          <rect x="14" y="12" width="7" height="9"/>
+          <rect x="3" y="16" width="7" height="5"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+
+      <!-- 2. Daily Health Tracker -->
+      <a href="/tracker" class="sidebar-link" data-nav="daily-tracker" id="navSidebarTracker">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>Daily Health Tracker</span>
+      </a>
+
+      <!-- 3. AI Health Analysis -->
+      <a href="/ai-analysis" class="sidebar-link" data-nav="ai-analysis" id="navSidebarAI">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <span>AI Health Analysis</span>
+        <span class="sidebar-badge">Gemini</span>
+      </a>
+
+      <!-- 4. Health History (Active) -->
+      <a href="/history" class="sidebar-link active" data-nav="health-history" id="navSidebarHistory">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 14 14"/>
+        </svg>
+        <span>Health History</span>
+        <span class="sidebar-badge" style="background: #e0f2fe; color: #0369a1;">PDF</span>
+      </a>
+
+      <!-- 5. Find Doctors -->
+      <a href="/doctors" class="sidebar-link" data-nav="find-doctors" id="navSidebarDoctors">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Find Doctors</span>
+      </a>
+
+      <!-- 6. My Appointments -->
+      <a href="/appointments" class="sidebar-link" data-nav="my-appointments" id="navSidebarAppointments">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>My Appointments</span>
+      </a>
+
+      <a href="/ai-chat" class="sidebar-link" data-nav="ai-chat" id="navSidebarAIChat">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>AI Chat</span>
+      </a>
+
+      <a href="/reminders" class="sidebar-link" data-nav="smart-reminders" id="navSidebarReminders">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Smart Reminders</span>
+      </a>
+
+      <a href="/emergency" class="sidebar-link" data-nav="emergency" id="navSidebarEmergency">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+          <polygon points="12 2 2 22 22 22 12 2"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span style="color: #dc2626;">Emergency Help</span>
+      </a>
+
+      <!-- 7. Profile Settings -->
+      <a href="/profile" class="sidebar-link" data-nav="my-profile" id="navSidebarProfile">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile Settings</span>
+      </a>
+
+      <!-- 8. Logout -->
+      <a href="/logout" class="sidebar-link sidebar-link-logout" data-nav="logout" id="navSidebarLogout">
+        <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </a>
+    </nav>
+
+    <!-- Sidebar Clinical Triage Helpline -->
+    <div class="sidebar-footer">
+      <div class="sidebar-help-card">
+        <div class="help-title">24/7 Clinical Triage</div>
+        <div class="help-text">Direct physician helpline</div>
+        <div class="help-number">1-800-432-5842</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       Main Content Area
+       ====================================================================== -->
+  <div class="history-main-content">
+    
+    <!-- Top Header -->
+    <header class="history-topbar" role="banner">
+      <div class="history-topbar-left">
+        <button class="mobile-menu-btn" id="mobileSidebarOpen" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="history-page-title">Health History &amp; <span>PDF Reports</span></div>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/tracker" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.45rem 1rem;">
+          + Log Today's Entry
+        </a>
+        <a href="/dashboard" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.45rem 1rem;">
+          Dashboard
+        </a>
+      </div>
+    </header>
+
+    <!-- Scrollable Body Content -->
+    <main class="history-body" role="main">
+
+      <!-- Hero Section -->
+      <section class="history-hero" aria-label="Module Overview">
+        <div class="history-hero-text">
+          <div class="demo-tag" style="background: rgba(255,255,255,0.2); color: #ffffff; margin-bottom: 0.6rem;">
+            <span class="demo-dot" style="background: #ffffff;"></span> Clinical Records &amp; Export Hub
+          </div>
+          <h1>📋 Patient Health History &amp; Reports</h1>
+          <p id="heroPatientMeta">Review daily lifestyle trends, previous AI wellness analyses, and download clinical-grade PDF health reports.</p>
+        </div>
+        <div class="history-hero-actions">
+          <button type="button" class="btn-preview-pdf" id="btnPreviewPdfReport" aria-label="Preview PDF report before downloading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            Preview PDF Report
+          </button>
+          <button type="button" class="btn-download-pdf" id="btnDownloadPdfReport" aria-label="Download PDF report">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download ReportLab PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- Non-Diagnostic Safety Banner -->
+      <div class="ai-safety-banner" style="margin-bottom: 2rem;" role="note">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div>
+          <strong>Informational Health Record:</strong> Historical entries and generated PDF reports represent self-reported lifestyle data.
+          This module is designed for personal awareness and doctor consultations. It is <strong>not a medical diagnosis</strong>.
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           Date Filters (Requirement 3: Last 7 Days, Last 30 Days, Custom Range)
+           ==================================================================== -->
+      <section class="filter-card" aria-label="Date Filters">
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">📅 Reporting Filter:</span>
+          
+          <div class="filter-tabs-group" role="tablist">
+            <button type="button" class="filter-tab-btn active" data-period="7days" role="tab" id="filterTab7Days">
+              Last 7 Days
+            </button>
+            <button type="button" class="filter-tab-btn" data-period="30days" role="tab" id="filterTab30Days">
+              Last 30 Days
+            </button>
+            <button type="button" class="filter-tab-btn" data-period="custom" role="tab" id="filterTabCustom">
+              Custom Date Range
+            </button>
+          </div>
+
+          <!-- Custom Date Input Form (Toggled when 'Custom Range' selected) -->
+          <div class="filter-custom-inputs" id="customDateInputs" style="display: none;">
+            <label for="filterStartDate">From:</label>
+            <input type="date" id="filterStartDate" class="filter-date-input">
+            <label for="filterEndDate">To:</label>
+            <input type="date" id="filterEndDate" class="filter-date-input">
+            <button type="button" class="btn-apply-filter" id="btnApplyCustomDate">Apply Filter</button>
+          </div>
+        </div>
+
+        <div class="filter-status-summary">
+          <span id="filterPeriodSummary">Showing 7 records • Last 7 Days</span>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Key Parameter Metrics Grid (Averages & Trends)
+           ==================================================================== -->
+      <section class="history-metrics-grid" aria-label="Averaged Period Statistics">
+        <!-- 1. Water -->
+        <div class="history-metric-card">
+          <div class="metric-card-header">
+            <div class="metric-icon-box blue">💧</div>
+            <span class="metric-trend-pill positive" id="trendWaterBadge">+14% vs baseline</span>
+          </div>
+          <span class="metric-card-label">Average Water Intake</span>
+          <div class="metric-card-value" id="metricAvgWater">2.5 L</div>
+          <span class="metric-card-sub" id="metricSubWater">83% of 3.0L Target</span>
+        </div>
+
+        <!-- 2. Sleep -->
+        <div class="history-metric-card">
+          <div class="metric-card-header">
+            <div class="metric-icon-box purple">🌙</div>
+            <span class="metric-trend-pill positive" id="trendSleepBadge">+8% restorative</span>
+          </div>
+          <span class="metric-card-label">Average Sleep Duration</span>
+          <div class="metric-card-value" id="metricAvgSleep">7.5 hrs</div>
+          <span class="metric-card-sub" id="metricSubSleep">94% of 8.0h Target</span>
+        </div>
+
+        <!-- 3. Steps -->
+        <div class="history-metric-card">
+          <div class="metric-card-header">
+            <div class="metric-icon-box green">🚶</div>
+            <span class="metric-trend-pill positive" id="trendStepsBadge">+12% mobility</span>
+          </div>
+          <span class="metric-card-label">Daily Steps Average</span>
+          <div class="metric-card-value" id="metricAvgSteps">8,420</div>
+          <span class="metric-card-sub" id="metricSubSteps">84% of 10,000 Goal</span>
+        </div>
+
+        <!-- 4. Exercise -->
+        <div class="history-metric-card">
+          <div class="metric-card-header">
+            <div class="metric-icon-box orange">⚡</div>
+            <span class="metric-trend-pill positive" id="trendExerciseBadge">+18% endurance</span>
+          </div>
+          <span class="metric-card-label">Average Exercise Duration</span>
+          <div class="metric-card-value" id="metricAvgExercise">45 min</div>
+          <span class="metric-card-sub" id="metricSubExercise">100% of 45m Target</span>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Requirement 4: Comparative Graphs
+           Comparing: Sleep, Water Intake, Exercise, and Daily Steps
+           ==================================================================== -->
+      <section class="history-charts-card" aria-label="Comparative Health Graphs">
+        <div class="history-charts-header">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            <span>Comparative Lifestyle Graphs</span>
+          </h3>
+          <span class="badge badge-primary">Interactive Comparison</span>
+        </div>
+
+        <div class="charts-2col-grid">
+          <!-- Graph 1: Daily Steps vs Exercise Duration -->
+          <div class="chart-wrapper-box">
+            <h4>
+              <span>🏃 Daily Steps vs Active Exercise Minutes</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Steps (Bar) • Exercise (Line/Bar)</span>
+            </h4>
+            <div class="chart-canvas-container">
+              <canvas id="chartComparativeSteps"></canvas>
+            </div>
+          </div>
+
+          <!-- Graph 2: Sleep Duration vs Water Intake -->
+          <div class="chart-wrapper-box">
+            <h4>
+              <span>💧 Water Intake (L) vs Sleep Duration (hrs)</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Hydration &amp; Rest Alignment</span>
+            </h4>
+            <div class="chart-canvas-container">
+              <canvas id="chartComparativeSleep"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Requirement 5: Lifestyle Improvement Trends
+           ==================================================================== -->
+      <section class="trends-highlight-card" aria-label="Lifestyle Improvement Trends">
+        <div class="trends-highlight-header">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+            <span>Lifestyle Improvement Trends &amp; Compliance Highlights</span>
+          </h3>
+          <span class="badge badge-success">Sustained Progress</span>
+        </div>
+        <div class="trends-list-grid" id="improvementTrendsList">
+          <!-- Populated dynamically by history.js -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Requirement 2: Previous AI Wellness Analysis Reports
+           ==================================================================== -->
+      <section class="ai-reports-history-card" aria-label="Previous AI Reports">
+        <div class="history-charts-header">
+          <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">
+              <span style="font-size: 1.3rem;">🤖</span>
+              <span>Previous AI Wellness Reports</span>
+            </h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Generated by Gemini AI. Select any report to attach its observations to your downloadable PDF summary.
+            </p>
+          </div>
+          <a href="/ai-analysis" class="btn btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;">
+            + Generate New AI Analysis
+          </a>
+        </div>
+
+        <div class="ai-reports-grid" id="aiReportsList">
+          <!-- Populated dynamically by history.js -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Requirement 1: Previous Daily Health Entries Table
+           ==================================================================== -->
+      <section class="history-table-card" aria-label="Previous Health Entries">
+        <div class="history-charts-header">
+          <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span>Daily Health Log History</span>
+            </h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Comprehensive log of self-reported lifestyle, vitals, nutrition, and stress levels.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="history-data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Water Intake</th>
+                <th>Sleep Duration</th>
+                <th>Daily Steps</th>
+                <th>Exercise</th>
+                <th>Food Habits</th>
+                <th>Stress Level</th>
+                <th>Mood</th>
+                <th>Weight</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Populated dynamically by history.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ========================================================================
+     Interactive PDF Report Preview Modal
+     Allows users to preview the ReportLab PDF before downloading
+     ======================================================================== -->
+<div class="preview-modal-backdrop" id="modalReportPreview" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+  <div class="preview-modal-container">
+    <div class="preview-modal-header">
+      <h3 id="previewModalTitle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>HealthMate AI — PDF Report Preview</span>
+      </h3>
+      <button class="sidebar-close-btn" id="btnClosePreviewModal" aria-label="Close preview">✕</button>
+    </div>
+    
+    <div class="preview-modal-body">
+      <!-- Loading indicator -->
+      <div id="pdfPreviewLoading" style="display: flex; height: 100%; align-items: center; justify-content: center; flex-direction: column; gap: 1rem;">
+        <div class="ai-loading-spinner" style="width: 44px; height: 44px; border: 4px solid #cbd5e1; border-top-color: #0284c7; border-radius: 50%; animation: spin 0.9s linear infinite;"></div>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 600;">Generating ReportLab PDF preview...</p>
+      </div>
+
+      <!-- Live PDF preview frame -->
+      <iframe id="pdfPreviewIframe" class="preview-iframe" title="PDF Report Preview"></iframe>
+    </div>
+
+    <div class="preview-modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnModalCancelPreview">Close Preview</button>
+      <div style="display: flex; gap: 0.75rem;">
+        <button type="button" class="btn btn-primary" id="btnModalDownloadPdf">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download PDF Report
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification element -->
+<div class="history-toast" id="historyToast"></div>
+
+<!-- Scripts -->
+<script src="/static/js/history.js"></script>
+<script src="/static/js/translations.js"></script>
+<script src="/static/js/chatbot.js"></script>
+</body>
+</html>

@@ -1,0 +1,572 @@
+/* ==========================================================================
+   HealthMate AI – Patient Registration Stylesheet (Page 1)
+   ========================================================================== */
+
+/* Main Page Layout */
+.registration-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header & Navigation Bar */
+.site-header {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0.9rem 0;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-teal);
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+}
+
+.security-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  padding: 2.5rem 0 3.5rem 0;
+}
+
+.registration-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* Left Hero / Info Panel */
+.info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: sticky;
+  top: 5rem;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, var(--primary-100), var(--primary-50));
+  border: 1px solid var(--primary-200);
+  color: var(--primary-800);
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.hero-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--primary-500);
+  box-shadow: 0 0 8px var(--primary-400);
+  animation: pulseSubtle 2s infinite ease-in-out;
+}
+
+.hero-title {
+  font-size: 2.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.hero-title span {
+  background: linear-gradient(135deg, var(--primary-600) 0%, var(--accent-cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subheading {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Attractive Healthcare Illustration Container */
+.illustration-container {
+  background: linear-gradient(145deg, #ffffff, var(--primary-50));
+  border: 1px solid var(--primary-100);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.illustration-svg {
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(14, 165, 233, 0.12));
+}
+
+.illustration-badge-float {
+  position: absolute;
+  background: #ffffff;
+  border: 1px solid var(--primary-200);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  animation: floatGentle 4s ease-in-out infinite;
+}
+
+.illustration-badge-float.top-right {
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+.illustration-badge-float.bottom-left {
+  bottom: 1.25rem;
+  left: 1.25rem;
+  animation-delay: -2s;
+}
+
+.float-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.float-icon.pulse {
+  background: #e0f2fe;
+  color: var(--primary-600);
+}
+
+.float-icon.shield {
+  background: #ecfdf5;
+  color: var(--success);
+}
+
+/* Features List */
+.features-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.feature-mini-card {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  text-align: center;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.feature-mini-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-300);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature-mini-icon {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 0.4rem;
+  border-radius: 8px;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-mini-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Right Form Card */
+.form-card {
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xl);
+  padding: 2.5rem;
+  position: relative;
+}
+
+.form-header {
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1.25rem;
+}
+
+.form-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.form-title svg {
+  color: var(--primary-600);
+}
+
+.form-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Form Groups & Inputs */
+.patient-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  position: relative;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label-required {
+  color: var(--danger);
+  margin-left: 0.2rem;
+}
+
+.label-optional {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-light);
+}
+
+/* Input Fields with Icons */
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  transition: color var(--transition-fast);
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem 0.8rem 2.75rem;
+  transition: all var(--transition-fast);
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: var(--text-light);
+}
+
+.form-input:hover,
+.form-select:hover {
+  border-color: var(--primary-300);
+}
+
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: var(--primary-600);
+}
+
+/* Select Dropdown Styling */
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.1rem;
+  cursor: pointer;
+  padding-right: 2.75rem;
+}
+
+/* Error States */
+.form-group.has-error .form-input,
+.form-group.has-error .form-select {
+  border-color: var(--danger);
+  background-color: var(--danger-light);
+}
+
+.form-group.has-error .input-icon {
+  color: var(--danger);
+}
+
+.error-message {
+  font-size: 0.78rem;
+  color: var(--danger);
+  display: none;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+  margin-top: 0.2rem;
+}
+
+.form-group.has-error .error-message {
+  display: flex;
+}
+
+/* Consent Checkbox */
+.consent-group {
+  margin-top: 0.5rem;
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  transition: all var(--transition-fast);
+}
+
+.consent-group:hover {
+  border-color: var(--primary-400);
+}
+
+.consent-group.has-error {
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-checkbox {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin-top: 0.15rem;
+  accent-color: var(--primary-600);
+  cursor: pointer;
+}
+
+.consent-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.consent-text strong {
+  color: var(--text-main);
+}
+
+/* Submit Button */
+.btn-submit {
+  width: 100%;
+  padding: 1rem 1.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 0.75rem;
+}
+
+.btn-submit svg {
+  transition: transform var(--transition-fast);
+}
+
+.btn-submit:hover svg {
+  transform: translateX(4px);
+}
+
+/* Notice & Disclaimer Boxes */
+.security-notice-card,
+.medical-disclaimer-card {
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin-top: 1.25rem;
+}
+
+.security-notice-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.security-notice-card svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  color: var(--primary-600);
+  margin-top: 0.1rem;
+}
+
+.medical-disclaimer-card {
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  color: #92400e;
+}
+
+.medical-disclaimer-card svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  color: #d97706;
+  margin-top: 0.1rem;
+}
+
+.disclaimer-title {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+/* Footer */
+.site-footer {
+  background: #ffffff;
+  border-top: 1px solid var(--border-subtle);
+  padding: 1.75rem 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.footer-links a:hover {
+  color: var(--primary-600);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 992px) {
+  .registration-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .info-panel {
+    position: static;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .form-card {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .form-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .hero-title {
+    font-size: 1.75rem;
+  }
+
+  .features-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+  }
+}

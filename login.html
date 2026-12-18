@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthMate AI – Patient Login</title>
+  <meta name="description" content="Sign in to your HealthMate AI patient account using your email or phone number and password.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/register.css">
+  <link rel="stylesheet" href="/static/css/theme-enhancements.css">
+</head>
+<body class="registration-page">
+
+  <header class="site-header" role="banner">
+    <div class="container header-container">
+      <a href="/" class="brand-logo" aria-label="HealthMate AI Home">
+        <div class="brand-icon-wrapper" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>HealthMate</span>
+          <span class="brand-ai-badge">AI</span>
+        </div>
+      </a>
+
+      <div class="header-meta" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="/emergency" class="btn-pink-soft" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
+          🚨 Emergency Help
+        </a>
+        <a href="/register" class="btn btn-secondary" id="btnHeaderToRegister" style="padding: 0.45rem 0.9rem; font-size: 0.85rem; text-decoration: none;">
+          Patient Registration
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean Centered Login Layout (Login-Only, No Dashboard Preview) -->
+  <main class="main-content" role="main" style="display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 120px); padding: 2rem 1rem;">
+    <div style="width: 100%; max-width: 480px;">
+      <div class="form-card" style="padding: 2rem; border-radius: 18px; box-shadow: 0 10px 30px rgba(14, 165, 233, 0.08);">
+
+        <!-- Clear Patient vs Doctor Login Choice -->
+        <div class="auth-role-switcher" role="navigation" aria-label="Account Type Selection">
+          <a href="/login" class="auth-role-tab active">Patient Login</a>
+          <a href="/doctor/login" class="auth-role-tab doctor-tab">Doctor Login</a>
+        </div>
+
+        <div class="form-header" style="margin-bottom: 1.5rem;">
+          <div class="accent-pink-pill" style="margin-bottom: 0.6rem;">Secure Patient Portal</div>
+          <h1 class="form-title" style="font-size: 1.55rem; margin-bottom: 0.35rem;">
+            <span>Patient Sign In</span>
+          </h1>
+          <p class="form-subtitle">Sign in with your registered email address, phone number, or Patient ID.</p>
+        </div>
+
+        <form id="patientLoginForm" class="patient-form" novalidate>
+          <!-- Email or Phone or Patient ID -->
+          <div class="form-group" id="loginIdentifierGroup">
+            <label for="loginIdentifier" class="form-label">
+              <span>Email, Phone Number, or Patient ID <span class="label-required">*</span></span>
+            </label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="loginIdentifier"
+                name="identifier"
+                class="form-input"
+                placeholder="e.g. alex.morgan@example.com or phone"
+                required
+                autocomplete="username"
+              />
+            </div>
+            <div class="error-message" id="loginIdentifierError" role="alert" aria-live="polite"></div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group" id="loginPasswordGroup">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="loginPassword" class="form-label">
+                <span>Password / PIN <span class="label-required">*</span></span>
+              </label>
+              <button type="button" id="btnForgotPassword" style="background: none; border: none; color: #0284c7; font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 0;">
+                Forgot password?
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                class="form-input"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              />
+            </div>
+            <div class="error-message" id="loginPasswordError" role="alert" aria-live="polite"></div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-submit" style="margin-top: 0.5rem;">
+            <span id="loginSpinner" class="spinner" style="display: none;"></span>
+            <span id="loginSubmitText">Sign In to Patient Dashboard</span>
+          </button>
+
+          <!-- Demo Patient Quick Login -->
+          <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); text-align: center;">
+            <button type="button" id="btnQuickDemoLogin" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+              Demo Patient Login (Alex Morgan • PIN: 1234)
+            </button>
+          </div>
+
+          <div style="text-align: center; margin-top: 1rem; font-size: 0.88rem; color: var(--text-muted);">
+            New patient? <a href="/register" style="color: var(--primary-600); font-weight: 700;">Create a Patient Account &rarr;</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div id="modalForgotPassword" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+    <div style="background: #ffffff; border-radius: 16px; max-width: 420px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 40px rgba(15,23,42,0.2);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Reset Patient Password</h2>
+        <button type="button" id="btnCloseForgotModal" style="background: none; border: none; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+      <form id="forgotPasswordForm">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="forgotIdentifier">Registered Email, Phone, or Patient ID</label>
+          <input type="text" id="forgotIdentifier" class="form-input" placeholder="e.g. alex.morgan@example.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="forgotNewPassword">New Password / PIN (min 4 chars)</label>
+          <input type="password" id="forgotNewPassword" class="form-input" placeholder="Enter new password" required>
+        </div>
+        <div id="forgotStatusMsg" style="font-size: 0.85rem; margin-bottom: 0.75rem;"></div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button type="button" id="btnCancelForgot" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/login.js"></script>
+</body>
+</html>

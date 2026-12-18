@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Health Tracker – HealthMate AI</title>
+  <meta name="description" content="Log everyday lifestyle, vitals, nutrition, and wellness data with HealthMate AI.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/tracker.css">
+  <link rel="stylesheet" href="/static/css/features.css">
+</head>
+<body class="tracker-page">
+
+  <div class="tracker-layout">
+    <!-- Sidebar Backdrop for Mobile Screens -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation (Matching Dashboard Layout) -->
+    <aside class="dashboard-sidebar" id="dashboardSidebar" role="navigation" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <a href="/dashboard" class="brand-logo" id="sidebarBrandLink" aria-label="HealthMate AI Home">
+          <div class="brand-icon-wrapper" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+          </div>
+          <div class="brand-title">
+            <span>HealthMate</span>
+            <span class="brand-ai-badge">AI</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <!-- Patient Mini Profile Card -->
+      <div class="sidebar-user-card" id="sidebarUserCard" title="View Patient Profile">
+        <div class="sidebar-user-avatar dynamic-avatar-initial" aria-hidden="true">AM</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name dynamic-patient-name">Alex Morgan</div>
+          <div class="sidebar-user-id" id="sidebarUserId">ID: HM-DEMO01</div>
+        </div>
+      </div>
+
+      <!-- 8 Required Sidebar Links -->
+      <nav class="sidebar-nav" aria-label="Navigation Links">
+        <!-- 1. Dashboard -->
+        <a href="/dashboard" class="sidebar-link" data-nav="dashboard" id="navSidebarDashboard">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9"/>
+            <rect x="14" y="3" width="7" height="5"/>
+            <rect x="14" y="12" width="7" height="9"/>
+            <rect x="3" y="16" width="7" height="5"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- 2. Daily Health Tracker (Active) -->
+        <a href="#tracker-form" class="sidebar-link active" data-nav="daily-tracker" id="navSidebarTracker">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span>Daily Health Tracker</span>
+        </a>
+
+        <!-- 3. AI Health Analysis -->
+        <a href="/ai-analysis" class="sidebar-link" data-nav="ai-analysis" id="navSidebarAI">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span>AI Health Analysis</span>
+          <span class="sidebar-badge">Gemini</span>
+        </a>
+
+        <!-- 4. Health History -->
+        <a href="/history" class="sidebar-link" data-nav="health-history" id="navSidebarHistory">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 14 14"/>
+          </svg>
+          <span>Health History</span>
+          <span class="sidebar-badge" style="background: #e0f2fe; color: #0369a1;">PDF</span>
+        </a>
+
+        <!-- 5. Find Doctors -->
+        <a href="/doctors" class="sidebar-link" data-nav="find-doctors" id="navSidebarDoctors">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Find Doctors</span>
+        </a>
+
+        <!-- 6. My Appointments -->
+        <a href="/appointments" class="sidebar-link" data-nav="my-appointments" id="navSidebarAppointments">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>My Appointments</span>
+        </a>
+
+        <!-- 7. My Profile -->
+        <a href="/dashboard#profile" class="sidebar-link" data-nav="my-profile" id="navSidebarProfile">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>My Profile</span>
+        </a>
+
+        <!-- 8. Logout -->
+        <a href="/logout" class="sidebar-link sidebar-link-logout" data-nav="logout" id="navSidebarLogout">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Logout</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer Helpline -->
+      <div class="sidebar-footer">
+        <div class="sidebar-help-card">
+          <div class="help-title">24/7 Clinical Triage</div>
+          <div class="help-text">Direct physician helpline</div>
+          <div class="help-number">1-800-432-5842</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="tracker-main-area">
+
+      <!-- Top Navigation Bar -->
+      <header class="dashboard-topbar" role="banner">
+        <div class="topbar-left">
+          <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="topbar-breadcrumb">
+            <a href="/dashboard" id="breadcrumbDashboardLink" style="color: var(--text-muted); text-decoration: none;">HealthMate AI</a>
+            <span>/</span>
+            <span class="crumb-active">Daily Health Tracker</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="date-badge" id="currentDateBadge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="topbarDateText">Today</span>
+          </div>
+
+          <!-- Return to Dashboard Button -->
+          <a href="/dashboard" class="btn btn-secondary" id="btnBackToDashboard" style="padding: 0.45rem 0.95rem; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 0.45rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9"/>
+              <rect x="14" y="3" width="7" height="5"/>
+              <rect x="14" y="12" width="7" height="9"/>
+              <rect x="3" y="16" width="7" height="5"/>
+            </svg>
+            <span>Back to Dashboard</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Body Content -->
+      <main class="tracker-content" role="main">
+
+        <!-- Hero Banner -->
+        <section class="tracker-hero" aria-label="Tracker Introduction">
+          <div class="tracker-hero-title">
+            <div class="demo-tag" style="margin-bottom: 0.6rem;">
+              <span class="demo-dot"></span> Lifestyle & Wellness Intake
+            </div>
+            <h1>Daily Health & <span>Wellness Tracker</span> 📋</h1>
+            <p>Log your daily activity, hydration, sleep, food habits, and stress to build your complete wellness history.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <a href="#historySection" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 14 14"/>
+              </svg>
+              <span>View Past History</span>
+            </a>
+            <a href="#trendsSection" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              <span>View Chart Trends</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Lifestyle Notice Banner (Non-Diagnostic) -->
+        <div class="tracker-disclaimer-banner" role="note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <div>
+            <strong>Lifestyle Wellness Data Collection:</strong> This tracker records everyday lifestyle metrics (water, sleep, steps, diet, stress) to visualize your trends. It does not generate medical diagnoses or clinical prescriptions.
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             Daily Health Intake Form & Live Summary (2 Columns)
+             ================================================================== -->
+        <div class="tracker-grid">
+
+          <!-- Left Column: The 10-Field Form -->
+          <section class="tracker-form-card" id="tracker-form" aria-label="Daily Health Form">
+            <div class="form-header-row">
+              <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span id="formTitleText">Record Daily Health Parameters</span>
+              </h2>
+              <span class="badge badge-primary" id="formModeBadge">New Entry</span>
+            </div>
+
+            <!-- Existing Entry Notice (Duplicate Prevention & Edit Banner) -->
+            <div class="existing-entry-alert" id="existingEntryAlert">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <div>
+                <strong>Entry already recorded for this date:</strong> Submitting will update your existing log rather than creating a duplicate entry.
+              </div>
+            </div>
+
+            <form id="dailyHealthTrackerForm">
+              
+              <!-- 1. Date Field -->
+              <div class="form-group-tracker">
+                <label for="inputDate">
+                  <span>1. Date</span>
+                  <span class="label-hint">Select date of entry</span>
+                </label>
+                <input type="date" id="inputDate" class="form-input-tracker" required>
+              </div>
+
+              <!-- 2. Water Intake (Glasses or Litres) -->
+              <div class="form-group-tracker">
+                <label for="inputWater">
+                  <span>2. Water Intake</span>
+                  <span class="label-hint" id="waterUnitHint">Goal: 3.0 Litres (12 Glasses)</span>
+                </label>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                  <input type="number" step="0.1" min="0" max="15" id="inputWater" class="form-input-tracker" placeholder="e.g. 2.5" value="2.5" required>
+                  <!-- Unit Switcher -->
+                  <div style="display: flex; background: var(--surface-alt); border-radius: var(--radius-md); padding: 0.25rem;">
+                    <button type="button" class="btn btn-secondary active" id="btnUnitLiters" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: var(--radius-sm);">Litres</button>
+                    <button type="button" class="btn btn-secondary" id="btnUnitGlasses" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: var(--radius-sm); border: none; background: transparent;">Glasses</button>
+                  </div>
+                </div>
+                <div class="quick-pills-row">
+                  <button type="button" class="quick-pill-btn" data-add-water="0.25">+1 Glass (250ml)</button>
+                  <button type="button" class="quick-pill-btn" data-add-water="0.5">+500 ml Bottle</button>
+                  <button type="button" class="quick-pill-btn" data-add-water="1.0">+1.0 Litre</button>
+                  <button type="button" class="quick-pill-btn" id="btnSetWaterGoal">Set 3.0L Goal</button>
+                </div>
+              </div>
+
+              <!-- 2-Column: Sleep Duration & Daily Steps -->
+              <div class="form-row-2col">
+                <!-- 3. Sleep Duration -->
+                <div class="form-group-tracker">
+                  <label for="inputSleep">
+                    <span>3. Sleep Duration</span>
+                    <span class="label-hint">Hours</span>
+                  </label>
+                  <input type="number" step="0.5" min="0" max="24" id="inputSleep" class="form-input-tracker" placeholder="e.g. 7.5" value="7.5" required>
+                  <div class="quick-pills-row">
+                    <button type="button" class="quick-pill-btn" data-set-sleep="6.5">6.5 hrs</button>
+                    <button type="button" class="quick-pill-btn" data-set-sleep="7.5">7.5 hrs</button>
+                    <button type="button" class="quick-pill-btn" data-set-sleep="8.0">8.0 hrs</button>
+                    <button type="button" class="quick-pill-btn" data-set-sleep="9.0">9.0 hrs</button>
+                  </div>
+                </div>
+
+                <!-- 4. Daily Steps -->
+                <div class="form-group-tracker">
+                  <label for="inputSteps">
+                    <span>4. Daily Steps</span>
+                    <span class="label-hint">Target: 10,000</span>
+                  </label>
+                  <input type="number" step="100" min="0" max="100000" id="inputSteps" class="form-input-tracker" placeholder="e.g. 8420" value="8420" required>
+                  <div class="quick-pills-row">
+                    <button type="button" class="quick-pill-btn" data-add-steps="1000">+1,000</button>
+                    <button type="button" class="quick-pill-btn" data-add-steps="2500">+2,500</button>
+                    <button type="button" class="quick-pill-btn" data-set-steps="10000">10k Goal</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Exercise Duration (Minutes) -->
+              <div class="form-group-tracker">
+                <label for="inputExercise">
+                  <span>5. Exercise Duration</span>
+                  <span class="label-hint">Minutes active</span>
+                </label>
+                <div style="display: flex; gap: 0.75rem;">
+                  <input type="number" step="5" min="0" max="720" id="inputExercise" class="form-input-tracker" placeholder="e.g. 45" value="45" required>
+                  <select id="selectExerciseType" class="form-input-tracker" style="max-width: 170px;">
+                    <option value="Walking">Walking</option>
+                    <option value="Running">Running</option>
+                    <option value="Gym / Weights">Gym / Weights</option>
+                    <option value="Yoga / Mobility">Yoga / Mobility</option>
+                    <option value="Cycling">Cycling</option>
+                    <option value="Swimming">Swimming</option>
+                    <option value="Other Activity">Other Activity</option>
+                  </select>
+                </div>
+                <div class="quick-pills-row">
+                  <button type="button" class="quick-pill-btn" data-set-exercise="20">20 mins</button>
+                  <button type="button" class="quick-pill-btn" data-set-exercise="30">30 mins</button>
+                  <button type="button" class="quick-pill-btn" data-set-exercise="45">45 mins</button>
+                  <button type="button" class="quick-pill-btn" data-set-exercise="60">60 mins</button>
+                </div>
+              </div>
+
+              <!-- 6. Food Habits (Healthy, Average, Unhealthy) -->
+              <div class="form-group-tracker">
+                <label>
+                  <span>6. Food Habits</span>
+                  <span class="label-hint">Dietary quality today</span>
+                </label>
+                <div class="option-cards-row" id="foodHabitsSelector">
+                  <div class="option-selectable-card selected" data-value="Healthy">
+                    <span class="card-emoji">🥗</span>
+                    <span class="card-label">Healthy</span>
+                    <span class="card-desc">Whole foods, lean protein, balanced meals</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="Average">
+                    <span class="card-emoji">🥪</span>
+                    <span class="card-label">Average</span>
+                    <span class="card-desc">Mixed meals, moderate processed snacks</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="Unhealthy">
+                    <span class="card-emoji">🍔</span>
+                    <span class="card-label">Unhealthy</span>
+                    <span class="card-desc">Fast food, high sugar, skipped meals</span>
+                  </div>
+                </div>
+                <input type="hidden" id="inputFoodHabits" value="Healthy" required>
+              </div>
+
+              <!-- 7. Fruits & Vegetables Consumption -->
+              <div class="form-group-tracker">
+                <label>
+                  <span>7. Fruits & Vegetables Consumption</span>
+                  <span class="label-hint">Portions consumed (80g each)</span>
+                </label>
+                <div class="option-cards-row col-4" id="fruitVegSelector">
+                  <div class="option-selectable-card" data-value="0 servings">
+                    <span class="card-emoji">🚫</span>
+                    <span class="card-label">0 servings</span>
+                    <span class="card-desc">None today</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="1-2 servings">
+                    <span class="card-emoji">🍎</span>
+                    <span class="card-label">1-2 servings</span>
+                    <span class="card-desc">Light intake</span>
+                  </div>
+                  <div class="option-selectable-card selected" data-value="3-4 servings">
+                    <span class="card-emoji">🥦</span>
+                    <span class="card-label">3-4 servings</span>
+                    <span class="card-desc">Good portion</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="5+ servings">
+                    <span class="card-emoji">🥑</span>
+                    <span class="card-label">5+ servings</span>
+                    <span class="card-desc">Optimal goal</span>
+                  </div>
+                </div>
+                <input type="hidden" id="inputFruitVeg" value="3-4 servings" required>
+              </div>
+
+              <!-- 8. Stress Level (Low, Medium, High) -->
+              <div class="form-group-tracker">
+                <label>
+                  <span>8. Stress Level</span>
+                  <span class="label-hint">Autonomic tension today</span>
+                </label>
+                <div class="option-cards-row" id="stressLevelSelector">
+                  <div class="option-selectable-card stress-low selected" data-value="Low">
+                    <span class="card-emoji">🟢</span>
+                    <span class="card-label">Low</span>
+                    <span class="card-desc">Calm, relaxed, well-managed</span>
+                  </div>
+                  <div class="option-selectable-card stress-med" data-value="Medium">
+                    <span class="card-emoji">🟡</span>
+                    <span class="card-label">Medium</span>
+                    <span class="card-desc">Moderate demands, manageable</span>
+                  </div>
+                  <div class="option-selectable-card stress-high" data-value="High">
+                    <span class="card-emoji">🔴</span>
+                    <span class="card-label">High</span>
+                    <span class="card-desc">Overwhelmed, intense pressure</span>
+                  </div>
+                </div>
+                <input type="hidden" id="inputStressLevel" value="Low" required>
+              </div>
+
+              <!-- 9. Mood (Happy, Normal, Sad, Stressed) -->
+              <div class="form-group-tracker">
+                <label>
+                  <span>9. Mood</span>
+                  <span class="label-hint">Emotional state today</span>
+                </label>
+                <div class="option-cards-row col-4" id="moodSelector">
+                  <div class="option-selectable-card selected" data-value="Happy">
+                    <span class="card-emoji">😊</span>
+                    <span class="card-label">Happy</span>
+                    <span class="card-desc">Positive, energetic</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="Normal">
+                    <span class="card-emoji">😐</span>
+                    <span class="card-label">Normal</span>
+                    <span class="card-desc">Neutral, routine</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="Sad">
+                    <span class="card-emoji">😔</span>
+                    <span class="card-label">Sad</span>
+                    <span class="card-desc">Low energy, down</span>
+                  </div>
+                  <div class="option-selectable-card" data-value="Stressed">
+                    <span class="card-emoji">😰</span>
+                    <span class="card-label">Stressed</span>
+                    <span class="card-desc">Anxious, rushed</span>
+                  </div>
+                </div>
+                <input type="hidden" id="inputMood" value="Happy" required>
+              </div>
+
+              <!-- 10. Weight (Optional) -->
+              <div class="form-group-tracker">
+                <label for="inputWeight">
+                  <span>10. Weight (Optional)</span>
+                  <span class="label-hint">Kilograms (kg)</span>
+                </label>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                  <input type="number" step="0.1" min="20" max="350" id="inputWeight" class="form-input-tracker" placeholder="e.g. 68.5" value="68.5">
+                  <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">kg</span>
+                </div>
+              </div>
+
+              <!-- Form Submit & Reset Buttons -->
+              <div class="form-actions-row">
+                <button type="button" class="btn btn-secondary" id="btnResetForm">
+                  <span>Clear / Reset Form</span>
+                </button>
+                <button type="submit" class="btn btn-primary" id="btnSubmitHealthEntry" style="padding: 0.85rem 1.75rem; font-size: 0.95rem;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  <span id="submitBtnText">Save Today's Health Entry</span>
+                </button>
+              </div>
+
+            </form>
+          </section>
+
+          <!-- Right Column: Live Calculated Score & Insights -->
+          <div class="tracker-side-panel">
+            
+            <!-- Quick Adherence & Score Card -->
+            <div class="tracker-stat-summary-card">
+              <div class="stat-summary-header">
+                <h3>Today's Lifestyle Score</h3>
+                <span class="badge badge-success" id="lifestyleGradeBadge">Optimal Adherence</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+                <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-500), var(--primary-700)); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);" id="liveScoreCircle">
+                  92
+                </div>
+                <div>
+                  <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);" id="liveScoreTitle">Excellent Balance</div>
+                  <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;" id="liveScoreDesc">
+                    Hydration, activity, and sleep aligned with health longevity guidelines.
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Live Metric Summaries -->
+              <div class="tracker-mini-stats">
+                <div class="mini-stat-box">
+                  <span class="mini-stat-label">Hydration</span>
+                  <span class="mini-stat-value" id="previewWater">2.5 L</span>
+                  <span class="mini-stat-sub">83% of 3.0L goal</span>
+                </div>
+                <div class="mini-stat-box">
+                  <span class="mini-stat-label">Rest</span>
+                  <span class="mini-stat-value" id="previewSleep">7.5 hrs</span>
+                  <span class="mini-stat-sub">Deep restorative</span>
+                </div>
+                <div class="mini-stat-box">
+                  <span class="mini-stat-label">Steps</span>
+                  <span class="mini-stat-value" id="previewSteps">8,420</span>
+                  <span class="mini-stat-sub">5.8 km walked</span>
+                </div>
+                <div class="mini-stat-box">
+                  <span class="mini-stat-label">Diet Quality</span>
+                  <span class="mini-stat-value" id="previewDiet">Healthy</span>
+                  <span class="mini-stat-sub">3-4 servings fruits/veg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Health Habit Quick Guide Card -->
+            <div class="tracker-stat-summary-card">
+              <div class="stat-summary-header">
+                <h3>Daily Lifestyle Recommendations</h3>
+              </div>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.85rem; color: var(--text-secondary);">
+                <li style="display: flex; gap: 0.6rem; align-items: flex-start;">
+                  <span style="color: var(--primary-600); font-size: 1rem;">💧</span>
+                  <span><strong>Hydration:</strong> Aim for half your body weight (lbs) in ounces of water daily.</span>
+                </li>
+                <li style="display: flex; gap: 0.6rem; align-items: flex-start;">
+                  <span style="color: #7c3aed; font-size: 1rem;">🌙</span>
+                  <span><strong>Rest:</strong> Keep sleep schedules within a 30-minute variance every day.</span>
+                </li>
+                <li style="display: flex; gap: 0.6rem; align-items: flex-start;">
+                  <span style="color: var(--success); font-size: 1rem;">🥦</span>
+                  <span><strong>Nutrition:</strong> Target at least 3-5 portions of colorful vegetables each day.</span>
+                </li>
+                <li style="display: flex; gap: 0.6rem; align-items: flex-start;">
+                  <span style="color: var(--warning); font-size: 1rem;">🧘</span>
+                  <span><strong>Stress Relief:</strong> Practice 5 minutes of focused breathing before evening sleep.</span>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ==================================================================
+             Chart.js Trend Visualizer (Weekly & Monthly)
+             ================================================================== -->
+        <section class="trends-section" id="trendsSection" aria-label="Health Trends Charts">
+          <div class="trends-card">
+            <div class="trends-header">
+              <div>
+                <h2>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/>
+                  </svg>
+                  <span>Lifestyle Trends Visualizer (Chart.js)</span>
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+                  Interactive charts tracking sleep, water intake, steps, and exercise over time.
+                </p>
+              </div>
+
+              <!-- Timeframe Tabs (Weekly vs Monthly) -->
+              <div class="timeframe-tabs" role="tablist">
+                <button type="button" class="timeframe-btn active" id="btnTimeframeWeekly" role="tab" aria-selected="true">
+                  Last 7 Days (Weekly)
+                </button>
+                <button type="button" class="timeframe-btn" id="btnTimeframeMonthly" role="tab" aria-selected="false">
+                  Last 30 Days (Monthly)
+                </button>
+              </div>
+            </div>
+
+            <!-- 2-Column Chart Grid -->
+            <div class="charts-grid-2col">
+              
+              <!-- Chart 1: Steps & Exercise Duration -->
+              <div class="chart-box">
+                <div class="chart-box-header">
+                  <h4>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2">
+                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    </svg>
+                    <span>Daily Steps & Active Minutes</span>
+                  </h4>
+                  <span class="badge badge-primary" id="chartStepsBadge">7-Day View</span>
+                </div>
+                <div class="chart-canvas-wrapper">
+                  <canvas id="chartStepsExercise"></canvas>
+                </div>
+              </div>
+
+              <!-- Chart 2: Sleep Duration & Water Intake -->
+              <div class="chart-box">
+                <div class="chart-box-header">
+                  <h4>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <span>Sleep Duration & Water Intake</span>
+                  </h4>
+                  <span class="badge" style="background: #f5f3ff; color: #7c3aed;" id="chartSleepBadge">Rest & Hydration</span>
+                </div>
+                <div class="chart-canvas-wrapper">
+                  <canvas id="chartSleepWater"></canvas>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Mood & Stress Balance Doughnut Chart -->
+            <div class="chart-box" style="margin-top: 1rem;">
+              <div class="chart-box-header">
+                <h4>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                    <line x1="9" y1="9" x2="9.01" y2="9"/>
+                    <line x1="15" y1="9" x2="15.01" y2="9"/>
+                  </svg>
+                  <span>Mood & Stress Emotional Distribution</span>
+                </h4>
+                <span class="badge badge-success">Holistic Balance</span>
+              </div>
+              <div class="chart-canvas-wrapper" style="height: 220px;">
+                <canvas id="chartMoodStress"></canvas>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             Weekly & Monthly Health History Table
+             ================================================================== -->
+        <section class="history-section" id="historySection" aria-label="Health History Table">
+          <div class="history-card">
+            <div class="history-header">
+              <div>
+                <h2>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-600)" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 14 14"/>
+                  </svg>
+                  <span>Health Entry History</span>
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+                  Review past entries, edit recorded values, or track your long-term consistency.
+                </p>
+              </div>
+              
+              <div style="display: flex; gap: 0.6rem; align-items: center;">
+                <span class="demo-tag" id="historyCountBadge">7 Entries Logged</span>
+              </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="history-table-wrapper">
+              <table class="history-table" id="tableHealthHistory">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Water</th>
+                    <th>Sleep</th>
+                    <th>Steps</th>
+                    <th>Exercise</th>
+                    <th>Food Habits</th>
+                    <th>Fruits & Veg</th>
+                    <th>Stress</th>
+                    <th>Mood</th>
+                    <th>Weight</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <!-- Populated dynamically via tracker.js -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Site Footer -->
+      <footer class="site-footer" role="contentinfo">
+        <div class="container footer-content" style="max-width: 1400px; padding: 1.5rem 2rem;">
+          <div>
+            &copy; 2026 HealthMate AI Inc. All rights reserved. Platform for Wellness & Health Management.
+          </div>
+          <div class="footer-links">
+            <a href="/dashboard">Back to Dashboard</a>
+            <a href="/register">Register New Patient</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#support">Support</a>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notice" id="trackerToast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="trackerToastMessage">Health data saved successfully</span>
+  </div>
+
+  <!-- Chart.js Engine (CDN with local offline fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/js/chart-local.js"></script>
+
+  <!-- Tracker Logic Script -->
+  <script src="/static/js/tracker.js"></script>
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/chatbot.js"></script>
+</body>
+</html>
