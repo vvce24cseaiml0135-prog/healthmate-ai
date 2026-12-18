@@ -626,14 +626,16 @@ def today_health():
 
     if patient_id:
         conn = get_db_connection()
+        today_str = datetime.utcnow().strftime("%Y-%m-%d")
         latest = conn.execute(
-            "SELECT * FROM health_entries WHERE patient_id = ? ORDER BY entry_date DESC, id DESC LIMIT 1",
-            (patient_id,)
+            "SELECT * FROM health_entries WHERE patient_id = ? AND entry_date = ? ORDER BY id DESC LIMIT 1",
+            (patient_id, today_str)
         ).fetchone()
         conn.close()
         if latest:
             return jsonify({
                 "success": True,
+                "has_data": True,
                 "isDemo": patient_id == "HM-DEMO01",
                 "data": {
                     "water": latest["water_litres"],
@@ -650,18 +652,9 @@ def today_health():
 
     return jsonify({
         "success": True,
-        "isDemo": True,
-        "data": {
-            "water": 2.4,
-            "waterGoal": 3.0,
-            "sleep": 7.5,
-            "sleepGoal": 8.0,
-            "steps": 8420,
-            "stepsGoal": 10000,
-            "exercise": 45,
-            "exerciseGoal": 60,
-            "weight": 68.5
-        }
+        "has_data": False,
+        "isDemo": patient_id == "HM-DEMO01",
+        "data": None
     }), 200
 
 
@@ -1873,44 +1866,45 @@ def weekly_comparison():
     CRITICAL: Does NOT label these comparisons as medical risk scores.
     """
     patient_id = get_authenticated_patient_id()
+    rows = []
+    if patient_id:
+        conn = get_db_connection()
+        if patient_id != "HM-DEMO01":
+            rows = conn.execute(
+                "SELECT * FROM health_entries WHERE patient_id = ? ORDER BY entry_date DESC, id DESC LIMIT 14",
+                (patient_id,)
+            ).fetchall()
+        conn.close()
+    if len(rows) < 2:
+        return jsonify({
+            "success": True,
+            "has_data": False,
+            "current_week": None,
+            "previous_week": None,
+            "metrics": [],
+            "comparison": None,
+            "overall_summary": "Not enough recorded health data to compare weeks.",
+            "disclaimer": "This weekly health comparison is intended solely for lifestyle self-awareness and wellness habit tracking. It is NOT a clinical medical risk score or diagnostic assessment."
+        }), 200
+
+    cur_rows = rows[:7]
+    prev_rows = rows[7:14] if len(rows) > 7 else rows[len(rows)//2:]
     current_week = {
         "label": "Current Week (Last 7 Days)",
-        "avg_sleep": 7.5,
-        "avg_water": 2.6,
-        "avg_steps": 8420,
-        "avg_exercise": 45,
-        "days_logged": 7
+        "avg_sleep": round(sum(r["sleep_hours"] for r in cur_rows) / len(cur_rows), 1),
+        "avg_water": round(sum(r["water_litres"] for r in cur_rows) / len(cur_rows), 1),
+        "avg_steps": int(sum(r["steps"] for r in cur_rows) / len(cur_rows)),
+        "avg_exercise": int(sum(r["exercise_minutes"] for r in cur_rows) / len(cur_rows)),
+        "days_logged": len(cur_rows)
     }
     previous_week = {
         "label": "Previous Week (Days 8 - 14)",
-        "avg_sleep": 6.8,
-        "avg_water": 2.1,
-        "avg_steps": 7150,
-        "avg_exercise": 30,
-        "days_logged": 7
+        "avg_sleep": round(sum(r["sleep_hours"] for r in prev_rows) / len(prev_rows), 1),
+        "avg_water": round(sum(r["water_litres"] for r in prev_rows) / len(prev_rows), 1),
+        "avg_steps": int(sum(r["steps"] for r in prev_rows) / len(prev_rows)),
+        "avg_exercise": int(sum(r["exercise_minutes"] for r in prev_rows) / len(prev_rows)),
+        "days_logged": len(prev_rows)
     }
-
-    if patient_id:
-        conn = get_db_connection()
-        rows = conn.execute(
-            "SELECT * FROM health_entries WHERE patient_id = ? ORDER BY entry_date DESC, id DESC LIMIT 14",
-            (patient_id,)
-        ).fetchall()
-        conn.close()
-        if len(rows) >= 2:
-            cur_rows = rows[:7]
-            prev_rows = rows[7:14] if len(rows) > 7 else rows[len(rows)//2:]
-            current_week["avg_sleep"] = round(sum(r["sleep_hours"] for r in cur_rows) / len(cur_rows), 1)
-            current_week["avg_water"] = round(sum(r["water_litres"] for r in cur_rows) / len(cur_rows), 1)
-            current_week["avg_steps"] = int(sum(r["steps"] for r in cur_rows) / len(cur_rows))
-            current_week["avg_exercise"] = int(sum(r["exercise_minutes"] for r in cur_rows) / len(cur_rows))
-            current_week["days_logged"] = len(cur_rows)
-
-            previous_week["avg_sleep"] = round(sum(r["sleep_hours"] for r in prev_rows) / len(prev_rows), 1)
-            previous_week["avg_water"] = round(sum(r["water_litres"] for r in prev_rows) / len(prev_rows), 1)
-            previous_week["avg_steps"] = int(sum(r["steps"] for r in prev_rows) / len(prev_rows))
-            previous_week["avg_exercise"] = int(sum(r["exercise_minutes"] for r in prev_rows) / len(prev_rows))
-            previous_week["days_logged"] = len(prev_rows)
 
     diff_sleep = round(current_week["avg_sleep"] - previous_week["avg_sleep"], 1)
     diff_water = round(current_week["avg_water"] - previous_week["avg_water"], 1)
@@ -2003,6 +1997,7 @@ def weekly_comparison():
 
     return jsonify({
         "success": True,
+        "has_data": True,
         "current_week": current_week,
         "previous_week": previous_week,
         "metrics": metrics_comparison,

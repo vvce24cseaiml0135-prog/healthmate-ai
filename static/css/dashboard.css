@@ -4,12 +4,17 @@
    ========================================================================== */
 
 /* Dashboard Layout Structure */
+[hidden] {
+  display: none !important;
+}
+
 .dashboard-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: #f8fafc;
   color: var(--text-main);
+  overflow-x: hidden;
 }
 
 .dashboard-layout {
@@ -231,6 +236,7 @@
   flex-direction: column;
   min-height: 100vh;
   width: calc(100% - 270px);
+  min-width: 0;
 }
 
 /* Top Navigation Bar */
@@ -244,6 +250,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
@@ -251,6 +259,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
 
 .mobile-menu-toggle {
@@ -285,6 +294,9 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .date-badge {
@@ -344,6 +356,29 @@
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
+  min-width: 0;
+}
+
+.dashboard-error-notice {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.chart-empty-state {
+  margin: 0;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.sidebar-language-switcher {
+  justify-content: center;
+  margin: 0.5rem 0;
 }
 
 /* Demo Notice Banner */
@@ -407,6 +442,7 @@
   grid-template-columns: 1.4fr 1fr;
   gap: 1.5rem;
   margin-bottom: 2rem;
+  min-width: 0;
 }
 
 .welcome-hero-card {
@@ -1313,6 +1349,9 @@
   .welcome-grid {
     grid-template-columns: 1fr;
   }
+  .dashboard-topbar {
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1335,6 +1374,18 @@
 }
 
 @media (max-width: 520px) {
+  .dashboard-topbar {
+    padding: 0.75rem 1rem;
+    align-items: flex-start;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .topbar-breadcrumb {
+    flex-wrap: wrap;
+  }
   .overview-grid {
     grid-template-columns: 1fr;
   }

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/static/css/features.css">
   <link rel="stylesheet" href="/static/css/theme-enhancements.css">
 </head>
-<body class="profile-page">
+<body class="profile-page" data-user-role="{{ session.get('user_role', '') }}">
 
   <div class="module-layout">
     <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>

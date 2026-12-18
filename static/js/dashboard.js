@@ -13,12 +13,12 @@
  * 9. Manages modals and profile synchronization.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // 1. Load Registered Patient Profile
-  const patientProfile = loadPatientProfile();
+  const patientProfile = await loadPatientProfile();
 
   // 2. Load or Initialize Today's Health Data
-  const todayHealthData = loadTodayHealthData();
+  const todayHealthData = await loadTodayHealthData();
 
   // 3. Format and Display Current Date
   initDateDisplay();
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTodayHealthCards(todayHealthData);
 
   // 6. Render Weekly Health Progress Charts (Requirement 4)
-  initWeeklyCharts();
+  initWeeklyCharts(patientProfile.isDemo);
 
   // 7. Render Tailored Daily Wellness Tip (Requirement 7)
   initWellnessTip(patientProfile.primaryConcern);
@@ -51,9 +51,16 @@ document.addEventListener('DOMContentLoaded', () => {
   initAIQueryWidget(patientProfile);
 
   // 13. Initialize Weekly Health Lifestyle Comparison (Feature 2)
-  loadWeeklyComparison();
+  loadWeeklyComparison(patientProfile.isDemo);
   window.addEventListener('healthmate:languageChanged', () => {
-    loadWeeklyComparison();
+    renderPatientProfile(patientProfile);
+    renderTodayHealthCards(todayHealthData);
+    initWellnessTip(patientProfile.primaryConcern);
+    renderAIRecommendations(patientProfile.primaryConcern);
+    initWeeklyCharts(patientProfile.isDemo);
+    loadWeeklyComparison(patientProfile.isDemo);
+    const aiModal = document.getElementById('modalAIStatus');
+    if (aiModal && aiModal.classList.contains('open')) loadAIProviderStatus();
   });
 });
 
@@ -62,40 +69,32 @@ document.addEventListener('DOMContentLoaded', () => {
  * 1. Load Patient Profile from Browser Storage
  * -----------------------------------------------------------------------------
  */
-function loadPatientProfile() {
-  let profile = null;
+async function loadPatientProfile() {
   try {
-    const raw = sessionStorage.getItem('healthmate_patient_profile') || 
-                localStorage.getItem('healthmate_patient_profile');
-    if (raw) {
-      profile = JSON.parse(raw);
+    const response = await fetch('/api/patient/profile', { credentials: 'same-origin' });
+    const result = await response.json();
+    if (!response.ok || !result.success || result.role !== 'patient' || !result.profile) {
+      throw new Error(result.message || 'Patient profile could not be loaded.');
     }
-  } catch (err) {
-    console.warn('Storage read warning:', err);
-  }
-
-  // Fallback demo profile if user opens dashboard directly
-  if (!profile) {
-    profile = {
-      fullName: 'Alex Morgan',
-      age: 29,
-      sex: 'Prefer not to say',
-      primaryConcern: 'Sleep Problems',
-      location: 'San Francisco, CA',
-      email: 'alex.morgan@example.com',
-      consentGiven: true,
-      id: 'HM-DEMO01',
-      isDemo: true
+    return {
+      ...result.profile,
+      isDemo: result.profile.isDemo === true || result.profile.id === 'HM-DEMO01'
     };
-    const notice = document.getElementById('demoNoticeBanner');
-    if (notice) notice.style.display = 'flex';
-  } else {
-    // Hide demo banner if real registered user
-    const notice = document.getElementById('demoNoticeBanner');
-    if (notice) notice.style.display = 'none';
+  } catch (err) {
+    console.error('Patient profile could not be loaded:', err);
+    showDashboardError('profileLoadError');
   }
 
-  return profile;
+  return {
+    fullName: '',
+    age: null,
+    sex: '',
+    primaryConcern: '',
+    location: '',
+    email: '',
+    id: '',
+    isDemo: true
+  };
 }
 
 /**
@@ -103,60 +102,45 @@ function loadPatientProfile() {
  * 2. Load Today's Health Data
  * -----------------------------------------------------------------------------
  */
-function loadTodayHealthData() {
+async function loadTodayHealthData() {
   const defaultData = {
-    water: 2.4,        // Liters
+    water: null,
     waterGoal: 3.0,
-    sleep: 7.5,        // Hours
+    sleep: null,
     sleepGoal: 8.0,
-    steps: 8420,       // Count
+    steps: null,
     stepsGoal: 10000,
-    exercise: 45,      // Minutes
+    exercise: null,
     exerciseGoal: 60,
-    weight: 68.5,      // kg
+    weight: null,
     isUserLogged: false,
     loggedAt: null
   };
 
   try {
-    // 1. Check if user logged an entry in Daily Health Tracker history
-    const historyRaw = localStorage.getItem('healthmate_health_history');
-    if (historyRaw) {
-      const history = JSON.parse(historyRaw);
-      if (Array.isArray(history) && history.length > 0) {
-        const latest = history[0]; // Most recent entry
-        return {
-          ...defaultData,
-          water: latest.water,
-          sleep: latest.sleep,
-          steps: latest.steps,
-          exercise: latest.exercise,
-          weight: latest.weight || defaultData.weight,
-          isUserLogged: !latest.isDemo,
-          loggedAt: latest.updatedAt
-        };
-      }
+    const response = await fetch('/api/health/today', { credentials: 'same-origin' });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Health data could not be loaded.');
     }
-
-    // 2. Fallback to direct today_health_data
-    const stored = localStorage.getItem('healthmate_today_health_data');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      return { ...defaultData, ...parsed };
-    }
+    if (result.isDemo || !result.data) return defaultData;
+    return { ...defaultData, ...result.data, isUserLogged: true };
   } catch (e) {
-    console.warn('Could not read today health data:', e);
+    console.error('Health data could not be loaded:', e);
+    showDashboardError('healthLoadError');
   }
 
   return defaultData;
 }
 
-function saveTodayHealthData(data) {
-  try {
-    localStorage.setItem('healthmate_today_health_data', JSON.stringify(data));
-  } catch (e) {
-    console.warn('Could not save health data:', e);
-  }
+function showDashboardError(key) {
+  const notice = document.getElementById('dashboardErrorNotice');
+  if (!notice) return;
+  notice.hidden = false;
+  notice.setAttribute('data-i18n', key);
+  notice.textContent = window.HealthMateI18n
+    ? window.HealthMateI18n.t(key)
+    : 'Some dashboard information could not be loaded. Please refresh and try again.';
 }
 
 /**
@@ -169,7 +153,8 @@ function initDateDisplay() {
   if (dateText) {
     const now = new Date();
     const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
-    dateText.textContent = now.toLocaleDateString('en-US', options);
+    const locale = window.HealthMateI18n && window.HealthMateI18n.getLanguage() === 'kn' ? 'kn-IN' : 'en-IN';
+    dateText.textContent = now.toLocaleDateString(locale, options);
   }
 }
 
@@ -179,54 +164,55 @@ function initDateDisplay() {
  * -----------------------------------------------------------------------------
  */
 function renderPatientProfile(profile) {
+  const t = (key) => window.HealthMateI18n ? window.HealthMateI18n.t(key) : key;
+  const displayName = profile.fullName || t('profileUnavailable');
+
   // Update Patient Name Displays across dashboard
   const nameDisplays = document.querySelectorAll('.dynamic-patient-name');
   nameDisplays.forEach(el => {
-    el.textContent = profile.fullName;
+    el.textContent = displayName;
   });
 
   // Welcome message with registered name
   const welcomeTitle = document.getElementById('welcomePatientName');
-  if (welcomeTitle) {
-    welcomeTitle.textContent = profile.fullName;
-  }
+  if (welcomeTitle) welcomeTitle.textContent = displayName;
 
   // Avatar Initials
   const avatarDisplays = document.querySelectorAll('.dynamic-avatar-initial');
-  const initials = profile.fullName
+  const initials = (profile.fullName || '')
     .split(' ')
     .filter(n => n.length > 0)
     .map(n => n[0].toUpperCase())
     .slice(0, 2)
-    .join('') || 'HM';
+    .join('') || '—';
   avatarDisplays.forEach(el => {
     el.textContent = initials;
   });
 
   // Profile Card Demographic Fields
   const cardName = document.getElementById('profileCardName');
-  if (cardName) cardName.textContent = profile.fullName;
+  if (cardName) cardName.textContent = displayName;
 
   const cardAge = document.getElementById('profileCardAge');
-  if (cardAge) cardAge.textContent = `${profile.age} yrs`;
+  if (cardAge) cardAge.textContent = profile.age ? `${profile.age} ${t('yearsAbbrev')}` : t('notAvailable');
 
   const cardSex = document.getElementById('profileCardSex');
-  if (cardSex) cardSex.textContent = profile.sex || 'Not specified';
+  if (cardSex) cardSex.textContent = profile.sex || t('notAvailable');
 
   const cardLocation = document.getElementById('profileCardLocation');
-  if (cardLocation) cardLocation.textContent = profile.location || 'Not specified';
+  if (cardLocation) cardLocation.textContent = profile.location || t('notAvailable');
 
   const cardConcern = document.getElementById('profileCardConcern');
-  if (cardConcern) cardConcern.textContent = profile.primaryConcern;
+  if (cardConcern) cardConcern.textContent = profile.primaryConcern || t('notAvailable');
 
   const cardId = document.getElementById('profileCardId');
-  if (cardId) cardId.textContent = profile.id || 'HM-PREVIEW';
+  if (cardId) cardId.textContent = profile.id || t('notAvailable');
 
   const cardEmail = document.getElementById('profileCardEmail');
-  if (cardEmail) cardEmail.textContent = profile.email || 'Not provided';
+  if (cardEmail) cardEmail.textContent = profile.email || t('notAvailable');
 
   const sidebarUserId = document.getElementById('sidebarUserId');
-  if (sidebarUserId) sidebarUserId.textContent = `ID: ${profile.id || 'HM-PREVIEW'}`;
+  if (sidebarUserId) sidebarUserId.textContent = profile.id ? `${t('patientId')}: ${profile.id}` : '';
 
   // Pre-fill Edit Profile Form
   const editFullName = document.getElementById('editFullName');
@@ -236,10 +222,10 @@ function renderPatientProfile(profile) {
   if (editAge) editAge.value = profile.age || '';
 
   const editSex = document.getElementById('editSex');
-  if (editSex) editSex.value = profile.sex || 'Male';
+  if (editSex && profile.sex) editSex.value = profile.sex;
 
   const editPrimaryConcern = document.getElementById('editPrimaryConcern');
-  if (editPrimaryConcern) editPrimaryConcern.value = profile.primaryConcern || 'General Wellness';
+  if (editPrimaryConcern && profile.primaryConcern) editPrimaryConcern.value = profile.primaryConcern;
 
   const editLocation = document.getElementById('editLocation');
   if (editLocation) editLocation.value = profile.location || '';
@@ -250,21 +236,23 @@ function renderPatientProfile(profile) {
   // Update status badge on profile card
   const profileStatusBadge = document.getElementById('profileStatusBadge');
   if (profileStatusBadge) {
-    profileStatusBadge.textContent = profile.isDemo ? 'Sample Demo Profile' : 'Verified Patient';
+    profileStatusBadge.textContent = profile.isDemo ? t('demoProfileLabel') : t('verifiedPatient');
     if (profile.isDemo) {
       profileStatusBadge.className = 'badge';
       profileStatusBadge.style.background = '#eff6ff';
       profileStatusBadge.style.color = '#1d4ed8';
+    } else {
+      profileStatusBadge.className = 'badge badge-primary';
     }
   }
 
   // Update modal displays
   const modalConcernDisplay = document.getElementById('modalConcernDisplay');
-  if (modalConcernDisplay) modalConcernDisplay.textContent = profile.primaryConcern;
+  if (modalConcernDisplay) modalConcernDisplay.textContent = profile.primaryConcern || t('notAvailable');
 
   const reportMeta = document.getElementById('reportMetaInfo');
   if (reportMeta) {
-    reportMeta.textContent = `Age: ${profile.age} • Sex: ${profile.sex} • Location: ${profile.location} • Concern: ${profile.primaryConcern}`;
+    reportMeta.textContent = `${t('age')}: ${profile.age || t('notAvailable')} • ${t('sex')}: ${profile.sex || t('notAvailable')} • ${t('location')}: ${profile.location || t('notAvailable')} • ${t('primaryConcern')}: ${profile.primaryConcern || t('notAvailable')}`;
   }
 }
 
@@ -274,6 +262,42 @@ function renderPatientProfile(profile) {
  * -----------------------------------------------------------------------------
  */
 function renderTodayHealthCards(data) {
+  const t = (key) => window.HealthMateI18n ? window.HealthMateI18n.t(key) : key;
+  if (!data.isUserLogged) {
+    ['valWater', 'valSleep', 'valSteps', 'valExercise', 'valWeight'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '—';
+    });
+    ['statusWater', 'statusSleep', 'statusSteps', 'statusExercise', 'statusWeight'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t('noDataRecorded');
+    });
+    ['barWater', 'barSleep', 'barSteps', 'barExercise', 'barWeight'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.width = '0%';
+    });
+    ['badgeWater', 'badgeSleep', 'badgeSteps', 'badgeExercise', 'badgeWeight'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    const emptyBadge = document.getElementById('overviewDemoBadge');
+    if (emptyBadge) {
+      emptyBadge.hidden = false;
+      emptyBadge.innerHTML = `<span class="demo-dot"></span> ${escapeHTML(t('noDataRecorded'))}`;
+    }
+    const weightText = document.getElementById('weightBmiText');
+    if (weightText) weightText.textContent = t('weightNotRecorded');
+    ['inputModalWater', 'inputModalSleep', 'inputModalSteps', 'inputModalExercise', 'inputModalWeight'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.value = '';
+    });
+    ['modalWaterDisplay', 'modalSleepDisplay', 'modalStepsDisplay'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '—';
+    });
+    return;
+  }
+
   // 1. Water Intake
   const valWater = document.getElementById('valWater');
   if (valWater) valWater.textContent = Number(data.water).toFixed(1);
@@ -283,7 +307,7 @@ function renderTodayHealthCards(data) {
   if (barWater) barWater.style.width = `${pctWater}%`;
 
   const statusWater = document.getElementById('statusWater');
-  if (statusWater) statusWater.textContent = `${pctWater}% of daily goal (${data.waterGoal}L)`;
+  if (statusWater) statusWater.textContent = `${pctWater}% ${t('goalReached')}`;
 
   // 2. Sleep Duration
   const valSleep = document.getElementById('valSleep');
@@ -295,7 +319,7 @@ function renderTodayHealthCards(data) {
 
   const statusSleep = document.getElementById('statusSleep');
   if (statusSleep) {
-    statusSleep.textContent = data.sleep >= 7 ? 'Optimal Rest • Deep: 2h 10m' : 'Below 8h Target';
+    statusSleep.textContent = data.sleep >= 7 ? t('sleepGoalReached') : t('sleepGoalNotReached');
   }
 
   // 3. Daily Steps
@@ -307,9 +331,7 @@ function renderTodayHealthCards(data) {
   if (barSteps) barSteps.style.width = `${pctSteps}%`;
 
   const statusSteps = document.getElementById('statusSteps');
-  const kmWalked = (data.steps * 0.00075).toFixed(1);
-  const kcalBurned = Math.round(data.steps * 0.045);
-  if (statusSteps) statusSteps.textContent = `${kmWalked} km • ${kcalBurned} active kcal`;
+  if (statusSteps) statusSteps.textContent = `${pctSteps}% ${t('goalReached')}`;
 
   // 4. Exercise Duration
   const valExercise = document.getElementById('valExercise');
@@ -320,7 +342,7 @@ function renderTodayHealthCards(data) {
   if (barExercise) barExercise.style.width = `${pctExercise}%`;
 
   const statusExercise = document.getElementById('statusExercise');
-  if (statusExercise) statusExercise.textContent = `${pctExercise}% of 60m target`;
+  if (statusExercise) statusExercise.textContent = `${pctExercise}% ${t('goalReached')}`;
 
   // 5. Weight (if entered)
   const valWeight = document.getElementById('valWeight');
@@ -330,15 +352,14 @@ function renderTodayHealthCards(data) {
 
   if (data.weight && Number(data.weight) > 0) {
     if (valWeight) valWeight.textContent = Number(data.weight).toFixed(1);
-    // Estimated normal BMI representation
-    if (weightBmiText) weightBmiText.textContent = 'BMI: 22.4 (Normal Healthy Range)';
-    if (barWeight) barWeight.style.width = '68%';
-    if (statusWeight) statusWeight.textContent = data.isUserLogged ? 'Logged today' : 'Sample demo value';
+    if (weightBmiText) weightBmiText.textContent = t('weightRecorded');
+    if (barWeight) barWeight.style.width = '100%';
+    if (statusWeight) statusWeight.textContent = t('loggedToday');
   } else {
     if (valWeight) valWeight.textContent = '--';
-    if (weightBmiText) weightBmiText.textContent = 'Not entered yet';
+    if (weightBmiText) weightBmiText.textContent = t('weightNotRecorded');
     if (barWeight) barWeight.style.width = '0%';
-    if (statusWeight) statusWeight.textContent = 'Click to record weight';
+    if (statusWeight) statusWeight.textContent = t('noDataRecorded');
   }
 
   // Demo Data Badges Handling
@@ -355,23 +376,26 @@ function renderTodayHealthCards(data) {
   if (data.isUserLogged) {
     if (overviewDemoBadge) {
       overviewDemoBadge.className = 'demo-tag logged';
-      overviewDemoBadge.innerHTML = '<span class="demo-dot"></span> Logged Today';
+      overviewDemoBadge.hidden = false;
+      overviewDemoBadge.innerHTML = `<span class="demo-dot"></span> ${escapeHTML(t('loggedToday'))}`;
     }
     demoBadges.forEach(b => {
       if (b) {
         b.className = 'demo-tag logged';
-        b.innerHTML = '<span class="demo-dot"></span> Logged';
+        b.hidden = false;
+        b.innerHTML = `<span class="demo-dot"></span> ${escapeHTML(t('logged'))}`;
       }
     });
   } else {
     if (overviewDemoBadge) {
       overviewDemoBadge.className = 'demo-tag';
-      overviewDemoBadge.innerHTML = '<span class="demo-dot"></span> Demo Data';
+      overviewDemoBadge.hidden = false;
+      overviewDemoBadge.innerHTML = `<span class="demo-dot"></span> ${escapeHTML(t('noDataRecorded'))}`;
     }
     demoBadges.forEach(b => {
       if (b) {
         b.className = 'demo-tag';
-        b.innerHTML = '<span class="demo-dot"></span> Demo';
+        b.hidden = true;
       }
     });
   }
@@ -397,10 +421,10 @@ function renderTodayHealthCards(data) {
   if (modalWaterDisplay) modalWaterDisplay.textContent = `${data.water} L`;
 
   const modalSleepDisplay = document.getElementById('modalSleepDisplay');
-  if (modalSleepDisplay) modalSleepDisplay.textContent = `${data.sleep} hrs`;
+  if (modalSleepDisplay) modalSleepDisplay.textContent = `${data.sleep} ${window.HealthMateI18n ? window.HealthMateI18n.t('hoursAbbrev') : 'hrs'}`;
 
   const modalStepsDisplay = document.getElementById('modalStepsDisplay');
-  if (modalStepsDisplay) modalStepsDisplay.textContent = `${Number(data.steps).toLocaleString()} steps`;
+  if (modalStepsDisplay) modalStepsDisplay.textContent = `${Number(data.steps).toLocaleString()} ${window.HealthMateI18n ? window.HealthMateI18n.t('stepsUnit') : 'steps'}`;
 }
 
 /**
@@ -410,43 +434,23 @@ function renderTodayHealthCards(data) {
  * -----------------------------------------------------------------------------
  */
 const WEEKLY_DATA = {
-  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-  steps: [7800, 9200, 8400, 10500, 8900, 9600, 8420],
-  exerciseMins: [35, 50, 40, 65, 45, 60, 45],
-  sleepHours: [7.2, 7.8, 6.9, 8.1, 7.5, 8.4, 7.5],
-  waterLiters: [2.2, 2.6, 2.4, 2.8, 2.5, 2.7, 2.4]
+  days: [],
+  steps: [],
+  exerciseMins: [],
+  sleepHours: [],
+  waterLiters: []
 };
 
 let currentChartTab = 'steps'; // 'steps' or 'sleep-water'
+let chartIsDemo = false;
 
-function initWeeklyCharts() {
-  // Sync with health history if logged via Daily Health Tracker
-  try {
-    const raw = localStorage.getItem('healthmate_health_history');
-    if (raw) {
-      const hist = JSON.parse(raw);
-      if (Array.isArray(hist) && hist.length >= 7) {
-        const last7 = hist.slice(0, 7).reverse();
-        WEEKLY_DATA.days = last7.map(e => {
-          const parts = e.date.split('-');
-          if (parts.length === 3) {
-            const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-            return d.toLocaleDateString('en-US', { weekday: 'short' });
-          }
-          return e.date;
-        });
-        WEEKLY_DATA.steps = last7.map(e => e.steps || 0);
-        WEEKLY_DATA.exerciseMins = last7.map(e => e.exercise || 0);
-        WEEKLY_DATA.sleepHours = last7.map(e => e.sleep || 0);
-        WEEKLY_DATA.waterLiters = last7.map(e => e.water || 0);
-      }
-    }
-  } catch (e) {}
-
+async function initWeeklyCharts(isDemo = false) {
   const tabSteps = document.getElementById('tabChartSteps');
   const tabSleepWater = document.getElementById('tabChartSleepWater');
 
-  if (tabSteps && tabSleepWater) {
+  if (tabSteps && tabSleepWater && !tabSteps.dataset.chartListenerBound) {
+    tabSteps.dataset.chartListenerBound = 'true';
+    tabSleepWater.dataset.chartListenerBound = 'true';
     tabSteps.addEventListener('click', () => {
       currentChartTab = 'steps';
       tabSteps.classList.add('active');
@@ -466,7 +470,76 @@ function initWeeklyCharts() {
     });
   }
 
-  renderWeeklySVGChart();
+  chartIsDemo = isDemo;
+  if (isDemo) {
+    WEEKLY_DATA.days.length = 0;
+    WEEKLY_DATA.steps.length = 0;
+    WEEKLY_DATA.exerciseMins.length = 0;
+    WEEKLY_DATA.sleepHours.length = 0;
+    WEEKLY_DATA.waterLiters.length = 0;
+    ['pillAvgSteps', 'pillAvgSleep', 'pillAvgWater', 'pillTotalExercise'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '—';
+    });
+    renderWeeklySVGChart();
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/tracker/entries', { credentials: 'same-origin' });
+    const result = await response.json();
+    if (!response.ok || !result.success || !Array.isArray(result.entries)) {
+      throw new Error(result.message || 'Health history could not be loaded.');
+    }
+
+    const dailyEntries = new Map();
+    result.entries.forEach(entry => {
+      if (!entry.date) return;
+      const daily = dailyEntries.get(entry.date) || { count: 0, steps: 0, exercise: 0, sleep: 0, water: 0 };
+      daily.count += 1;
+      daily.steps += Number(entry.steps) || 0;
+      daily.exercise += Number(entry.exerciseMinutes) || 0;
+      daily.sleep += Number(entry.sleepHours) || 0;
+      daily.water += Number(entry.waterLitres) || 0;
+      dailyEntries.set(entry.date, daily);
+    });
+
+    const entries = Array.from(dailyEntries.entries())
+      .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+      .slice(-7);
+    const locale = window.HealthMateI18n && window.HealthMateI18n.getLanguage() === 'kn' ? 'kn-IN' : 'en-IN';
+    WEEKLY_DATA.days = entries.map(([date]) => {
+      const day = new Date(`${date}T00:00:00`);
+      return day.toLocaleDateString(locale, { weekday: 'short' });
+    });
+    WEEKLY_DATA.steps = entries.map(([, day]) => Math.round(day.steps / day.count));
+    WEEKLY_DATA.exerciseMins = entries.map(([, day]) => Math.round(day.exercise / day.count));
+    WEEKLY_DATA.sleepHours = entries.map(([, day]) => Number((day.sleep / day.count).toFixed(1)));
+    WEEKLY_DATA.waterLiters = entries.map(([, day]) => Number((day.water / day.count).toFixed(1)));
+
+    const average = values => values.length
+      ? values.reduce((sum, value) => sum + value, 0) / values.length
+      : null;
+    const stepsAverage = average(WEEKLY_DATA.steps);
+    const sleepAverage = average(WEEKLY_DATA.sleepHours);
+    const waterAverage = average(WEEKLY_DATA.waterLiters);
+    const exerciseTotal = WEEKLY_DATA.exerciseMins.reduce((sum, value) => sum + value, 0);
+    const pills = {
+      pillAvgSteps: stepsAverage === null ? '—' : Math.round(stepsAverage).toLocaleString(locale),
+      pillAvgSleep: sleepAverage === null ? '—' : `${sleepAverage.toFixed(1)} ${window.HealthMateI18n.t('hoursAbbrev')}`,
+      pillAvgWater: waterAverage === null ? '—' : `${waterAverage.toFixed(1)} L`,
+      pillTotalExercise: entries.length ? `${exerciseTotal} ${window.HealthMateI18n.t('minutesAbbrev')}` : '—'
+    };
+    Object.entries(pills).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    });
+    renderWeeklySVGChart();
+  } catch (error) {
+    console.error('Health history chart data could not be loaded:', error);
+    showDashboardError('healthHistoryLoadError');
+    renderWeeklySVGChart();
+  }
 }
 
 function renderWeeklySVGChart() {
@@ -474,8 +547,17 @@ function renderWeeklySVGChart() {
   const tooltip = document.getElementById('chartTooltip');
   const legendLabel1 = document.getElementById('legendLabel1');
   const legendLabel2 = document.getElementById('legendLabel2');
+  const chartLegend = document.getElementById('chartLegend');
 
   if (!container) return;
+  if (!WEEKLY_DATA.days.length) {
+    const emptyKey = chartIsDemo ? 'demoHealthDataHidden' : 'chartNoData';
+    container.innerHTML = `<p class="chart-empty-state" data-i18n="${emptyKey}">${escapeHTML(window.HealthMateI18n ? window.HealthMateI18n.t(emptyKey) : 'No health history recorded yet.')}</p>`;
+    if (chartLegend) chartLegend.hidden = true;
+    if (tooltip) tooltip.style.opacity = '0';
+    return;
+  }
+  if (chartLegend) chartLegend.hidden = false;
 
   const width = container.clientWidth || 700;
   const height = 240;
@@ -488,8 +570,9 @@ function renderWeeklySVGChart() {
   const chartH = height - padTop - padBottom;
 
   if (currentChartTab === 'steps') {
-    if (legendLabel1) legendLabel1.textContent = 'Daily Steps';
-    if (legendLabel2) legendLabel2.textContent = 'Target Line (10,000)';
+    const t = (key) => window.HealthMateI18n ? window.HealthMateI18n.t(key) : key;
+    if (legendLabel1) legendLabel1.textContent = t('vitalSteps');
+    if (legendLabel2) legendLabel2.textContent = t('stepsGoal');
 
     const maxVal = 12000;
     const barWidth = Math.max(16, Math.min(42, Math.floor(chartW / 10)));
@@ -525,7 +608,7 @@ function renderWeeklySVGChart() {
 
       svg += `
         <rect class="chart-bar" x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="6" fill="${fill}" 
-          data-label="${day}: ${val.toLocaleString()} steps"
+          data-label="${day}: ${val.toLocaleString()} ${t('stepsUnit')}"
           style="cursor: pointer; transition: opacity 0.2s;" />
         <text x="${x + barWidth / 2}" y="${height - 12}" fill="${isToday ? '#0284c7' : '#64748b'}" font-size="12" font-weight="${isToday ? '700' : '500'}" text-anchor="middle" font-family="inherit">${day}</text>
       `;
@@ -546,8 +629,9 @@ function renderWeeklySVGChart() {
 
   } else {
     // Sleep & Hydration Chart
-    if (legendLabel1) legendLabel1.textContent = 'Sleep Duration (Hours)';
-    if (legendLabel2) legendLabel2.textContent = 'Water Intake (Liters)';
+    const t = (key) => window.HealthMateI18n ? window.HealthMateI18n.t(key) : key;
+    if (legendLabel1) legendLabel1.textContent = `${t('vitalSleep')} (${t('hoursAbbrev')})`;
+    if (legendLabel2) legendLabel2.textContent = `${t('vitalWater')} (L)`;
 
     const maxVal = 10;
     const stepX = chartW / 7;
@@ -581,9 +665,9 @@ function renderWeeklySVGChart() {
 
       svg += `
         <rect class="chart-bar" x="${x1}" y="${y1}" width="${barWidth}" height="${sleepH}" rx="4" fill="#8b5cf6" 
-          data-label="${day} Sleep: ${sleepVal} hrs" style="cursor: pointer;" />
+          data-label="${day} ${t('vitalSleep')}: ${sleepVal} ${t('hoursAbbrev')}" style="cursor: pointer;" />
         <rect class="chart-bar" x="${x2}" y="${y2}" width="${barWidth}" height="${waterH}" rx="4" fill="#0ea5e9" 
-          data-label="${day} Water: ${waterVal} L" style="cursor: pointer;" />
+          data-label="${day} ${t('vitalWater')}: ${waterVal} L" style="cursor: pointer;" />
         <text x="${groupCenter}" y="${height - 12}" fill="#64748b" font-size="12" font-weight="600" text-anchor="middle" font-family="inherit">${day}</text>
       `;
     });
@@ -705,6 +789,40 @@ const WELLNESS_TIPS = {
   ]
 };
 
+const WELLNESS_TIPS_KN = {
+  'Sleep Problems': [
+    { category: 'ನಿದ್ರೆಯ ದಿನಚರಿ', text: 'ಪ್ರತಿದಿನ ಒಂದೇ ಸಮಯಕ್ಕೆ ಮಲಗುವ ಮತ್ತು ಎದ್ದೇಳುವ ಅಭ್ಯಾಸ ಬೆಳೆಸಿಕೊಳ್ಳಿ.' },
+    { category: 'ಬೆಳಕಿನ ಅಭ್ಯಾಸ', text: 'ಬೆಳಿಗ್ಗೆ ಸ್ವಲ್ಪ ಸಮಯ ಹೊರಗೆ ಬೆಳಕಿನಲ್ಲಿ ಕಳೆಯಿರಿ ಮತ್ತು ರಾತ್ರಿ ಮಲಗುವ ಮೊದಲು ಪರದೆಯ ಬಳಕೆಯನ್ನು ಕಡಿಮೆ ಮಾಡಿ.' },
+    { category: 'ಶಾಂತ ವಿಶ್ರಾಂತಿ', text: 'ಮಲಗುವ ಮೊದಲು ಶಾಂತವಾದ ದಿನಚರಿಯನ್ನು ಅನುಸರಿಸಿ; ನಿದ್ರೆಯ ಸಮಸ್ಯೆ ಮುಂದುವರಿದರೆ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.' }
+  ],
+  'Stress Management': [
+    { category: 'ಉಸಿರಾಟದ ವಿರಾಮ', text: 'ಕೆಲವು ನಿಮಿಷ ನಿಧಾನವಾಗಿ ಉಸಿರಾಡಿ; ಇದು ಮನಸ್ಸನ್ನು ಶಾಂತಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡಬಹುದು.' },
+    { category: 'ಬರಹದ ಅಭ್ಯಾಸ', text: 'ದಿನದ ಕೊನೆಯಲ್ಲಿ ನಿಮ್ಮ ಆಲೋಚನೆಗಳನ್ನು ಬರೆಯುವುದರಿಂದ ಮನಸ್ಸಿಗೆ ವಿಶ್ರಾಂತಿ ಸಿಗಬಹುದು.' },
+    { category: 'ಚಲನೆಯ ವಿರಾಮ', text: 'ಬಹಳ ಹೊತ್ತು ಕುಳಿತಿದ್ದರೆ ಸ್ವಲ್ಪ ನಡೆದು ಅಥವಾ ಹಗುರವಾಗಿ ಚಲಿಸಿ ವಿರಾಮ ತೆಗೆದುಕೊಳ್ಳಿ.' }
+  ],
+  'Weight Management': [
+    { category: 'ಸಮತೋಲಿತ ಆಹಾರ', text: 'ವಿವಿಧ ಪೌಷ್ಟಿಕ ಆಹಾರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ದೇಹದ ಹಸಿವಿನ ಸೂಚನೆಗಳನ್ನು ಗಮನಿಸಿ.' },
+    { category: 'ನೀರಿನ ಸೇವನೆ', text: 'ದಿನವಿಡೀ ನಿಯಮಿತವಾಗಿ ನೀರು ಕುಡಿಯಿರಿ; ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಪ್ರಮಾಣವನ್ನು ಆರಿಸಿ.' },
+    { category: 'ದೈನಂದಿನ ಚಲನೆ', text: 'ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯಕ್ಕೆ ತಕ್ಕಂತೆ ದಿನನಿತ್ಯದ ಚಲನವಲನವನ್ನು ಹೆಚ್ಚಿಸಿಕೊಳ್ಳಿ.' }
+  ],
+  'General Wellness': [
+    { category: 'ನೀರಿನ ಸೇವನೆ', text: 'ಬಾಯಾರಿಕೆಗೆ ಅನುಗುಣವಾಗಿ ದಿನವಿಡೀ ನೀರು ಕುಡಿಯುವ ಅಭ್ಯಾಸ ಬೆಳೆಸಿಕೊಳ್ಳಿ.' },
+    { category: 'ಆಹಾರ ವೈವಿಧ್ಯ', text: 'ನಿಮ್ಮ ಊಟದಲ್ಲಿ ವಿವಿಧ ಹಣ್ಣುಗಳು, ತರಕಾರಿಗಳು ಮತ್ತು ಧಾನ್ಯಗಳನ್ನು ಸೇರಿಸಿ.' },
+    { category: 'ಆರಾಮದಾಯಕ ಚಲನೆ', text: 'ನಿಮ್ಮ ದಿನಚರಿಯಲ್ಲಿ ನಿಮಗೆ ಅನುಕೂಲವಾದ ಹಗುರವಾದ ಚಲನವಲನಕ್ಕೆ ಸಮಯ ಮೀಸಲಿಡಿ.' }
+  ],
+  'Nutrition': [
+    { category: 'ನಾರಿನಾಂಶದ ಆಹಾರ', text: 'ನಿಮ್ಮ ಆಹಾರದಲ್ಲಿ ತರಕಾರಿಗಳು, ಹಣ್ಣುಗಳು ಮತ್ತು ಧಾನ್ಯಗಳಂತಹ ನಾರಿನಾಂಶದ ಆಹಾರಗಳನ್ನು ಸೇರಿಸಿ.' },
+    { category: 'ವೈವಿಧ್ಯಮಯ ಆಹಾರ', text: 'ವಿವಿಧ ಪೌಷ್ಟಿಕ ಆಹಾರಗಳನ್ನು ಸೇವಿಸಿ ಮತ್ತು ಆಹಾರ ಬದಲಾವಣೆಗಳ ಬಗ್ಗೆ ವೈದ್ಯರ ಸಲಹೆ ಪಡೆಯಿರಿ.' }
+  ],
+  'Physical Fitness': [
+    { category: 'ನಿಯಮಿತ ಚಲನೆ', text: 'ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯಕ್ಕೆ ತಕ್ಕಂತೆ ನಡೆಯುವುದು ಅಥವಾ ಹಗುರವಾದ ವ್ಯಾಯಾಮವನ್ನು ದಿನಚರಿಯಲ್ಲಿ ಸೇರಿಸಿ.' },
+    { category: 'ಚಲನೆಯ ವಿರಾಮ', text: 'ಬಹಳ ಹೊತ್ತು ಕುಳಿತಿದ್ದರೆ ಎದ್ದು ಸ್ವಲ್ಪ ನಡೆಯಿರಿ ಅಥವಾ ದೇಹವನ್ನು ಹಿಗ್ಗಿಸಿ.' }
+  ],
+  'Other': [
+    { category: 'ಆರೋಗ್ಯದ ಗಮನ', text: 'ನೀರಿನ ಸೇವನೆ, ನಿದ್ರೆ ಮತ್ತು ಚಟುವಟಿಕೆಯನ್ನು ದಾಖಲಿಸಿ; ಆರೋಗ್ಯದ ಕಾಳಜಿ ಮುಂದುವರಿದರೆ ವೈದ್ಯರನ್ನು ಸಂಪರ್ಕಿಸಿ.' }
+  ]
+};
+
 let currentTipIndex = 0;
 
 function initWellnessTip(primaryConcern) {
@@ -713,20 +831,25 @@ function initWellnessTip(primaryConcern) {
   const btnNext = document.getElementById('btnNextTip');
 
   const tips = WELLNESS_TIPS[primaryConcern] || WELLNESS_TIPS['General Wellness'];
+  const kannadaTips = WELLNESS_TIPS_KN[primaryConcern] || WELLNESS_TIPS_KN['General Wellness'];
 
   function showTip(idx) {
     const tip = tips[idx % tips.length];
-    if (categoryEl) categoryEl.textContent = `Daily Wellness Tip • ${tip.category}`;
-    if (textEl) textEl.textContent = `"${tip.text}"`;
+    const language = window.HealthMateI18n ? window.HealthMateI18n.getLanguage() : 'en';
+    const translatedTip = language === 'kn' ? kannadaTips[idx % kannadaTips.length] : tip;
+    const prefix = window.HealthMateI18n ? window.HealthMateI18n.t('dailyWellnessTip') : 'Daily Wellness Tip';
+    if (categoryEl) categoryEl.textContent = `${prefix} • ${translatedTip.category}`;
+    if (textEl) textEl.textContent = `"${translatedTip.text}"`;
   }
 
   showTip(currentTipIndex);
 
-  if (btnNext) {
+  if (btnNext && !btnNext.dataset.tipListenerBound) {
+    btnNext.dataset.tipListenerBound = 'true';
     btnNext.addEventListener('click', () => {
       currentTipIndex++;
       showTip(currentTipIndex);
-      showToast('New wellness tip displayed');
+      showToast(window.HealthMateI18n ? window.HealthMateI18n.t('newTipDisplayed') : 'New wellness tip displayed');
     });
   }
 }
@@ -928,35 +1051,46 @@ function initQuickActionsAndModals(patientProfile, todayHealthData) {
   // Form Submission for Health Data
   const formHealthData = document.getElementById('formHealthData');
   if (formHealthData) {
-    formHealthData.addEventListener('submit', (e) => {
+    formHealthData.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
-      const newWater = parseFloat(document.getElementById('inputModalWater').value) || 2.4;
-      const newSleep = parseFloat(document.getElementById('inputModalSleep').value) || 7.5;
-      const newSteps = parseInt(document.getElementById('inputModalSteps').value, 10) || 8420;
-      const newExercise = parseInt(document.getElementById('inputModalExercise').value, 10) || 45;
-      const newWeight = parseFloat(document.getElementById('inputModalWeight').value) || 68.5;
+      const newData = {
+        water: Number(document.getElementById('inputModalWater').value),
+        sleep: Number(document.getElementById('inputModalSleep').value),
+        steps: Number(document.getElementById('inputModalSteps').value),
+        exercise: Number(document.getElementById('inputModalExercise').value),
+        weight: Number(document.getElementById('inputModalWeight').value) || 0
+      };
 
-      todayHealthData.water = newWater;
-      todayHealthData.sleep = newSleep;
-      todayHealthData.steps = newSteps;
-      todayHealthData.exercise = newExercise;
-      todayHealthData.weight = newWeight;
-      todayHealthData.isUserLogged = true;
-      todayHealthData.loggedAt = new Date().toISOString();
+      try {
+        const response = await fetch('/api/health/today', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newData)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Health data could not be saved.');
+        }
 
-      saveTodayHealthData(todayHealthData);
-      renderTodayHealthCards(todayHealthData);
-
-      closeModal('modalEnterData');
-      showToast('Today’s health data recorded successfully!');
+        Object.assign(todayHealthData, newData, { isUserLogged: true, loggedAt: result.recordedAt });
+        renderTodayHealthCards(todayHealthData);
+        closeModal('modalEnterData');
+        showToast(window.HealthMateI18n ? window.HealthMateI18n.t('healthDataSaved') : 'Health data saved.');
+      } catch (error) {
+        console.error('Health data could not be saved:', error);
+        showToast(window.HealthMateI18n ? window.HealthMateI18n.t('healthDataSaveError') : 'Health data could not be saved.');
+      }
     });
   }
 
   // Action 2: Analyse My Health with AI
   const btnActionAnalyzeAI = document.getElementById('btnActionAnalyzeAI');
   const btnHeroAskAI = document.getElementById('btnHeroAskAI');
-  const openAIModal = () => openModal('modalAIStatus');
+  const openAIModal = () => {
+    openModal('modalAIStatus');
+    loadAIProviderStatus();
+  };
 
   if (btnActionAnalyzeAI) btnActionAnalyzeAI.addEventListener('click', openAIModal);
   if (btnHeroAskAI) btnHeroAskAI.addEventListener('click', openAIModal);
@@ -965,8 +1099,7 @@ function initQuickActionsAndModals(patientProfile, todayHealthData) {
   if (btnScrollToAIInsights) {
     btnScrollToAIInsights.addEventListener('click', () => {
       closeModal('modalAIStatus');
-      const aiSec = document.getElementById('ai-insights');
-      if (aiSec) aiSec.scrollIntoView({ behavior: 'smooth' });
+      window.location.assign('/ai-analysis');
     });
   }
 
@@ -1014,32 +1147,39 @@ function initQuickActionsAndModals(patientProfile, todayHealthData) {
   // Profile Edit Form Submit
   const formEditProfile = document.getElementById('formEditProfile');
   if (formEditProfile) {
-    formEditProfile.addEventListener('submit', (e) => {
+    formEditProfile.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const profileChanges = {
+        fullName: document.getElementById('editFullName').value.trim(),
+        age: document.getElementById('editAge').value,
+        sex: document.getElementById('editSex').value,
+        primaryConcern: document.getElementById('editPrimaryConcern').value,
+        location: document.getElementById('editLocation').value.trim(),
+        email: document.getElementById('editEmail').value.trim()
+      };
 
-      patientProfile.fullName = document.getElementById('editFullName').value.trim() || patientProfile.fullName;
-      patientProfile.age = parseInt(document.getElementById('editAge').value, 10) || patientProfile.age;
-      patientProfile.sex = document.getElementById('editSex').value;
-      patientProfile.primaryConcern = document.getElementById('editPrimaryConcern').value;
-      patientProfile.location = document.getElementById('editLocation').value.trim() || patientProfile.location;
-      patientProfile.email = document.getElementById('editEmail').value.trim() || null;
-      patientProfile.isDemo = false;
-
-      // Save to Storage
       try {
-        localStorage.setItem('healthmate_patient_profile', JSON.stringify(patientProfile));
-        sessionStorage.setItem('healthmate_patient_profile', JSON.stringify(patientProfile));
-      } catch (err) {
-        console.warn('Profile save warning:', err);
+        const response = await fetch('/api/patient/update-profile', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profileChanges)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.profile) {
+          throw new Error(result.message || 'Profile changes could not be saved.');
+        }
+
+        Object.assign(patientProfile, result.profile, { isDemo: false });
+        renderPatientProfile(patientProfile);
+        renderAIRecommendations(patientProfile.primaryConcern);
+        initWellnessTip(patientProfile.primaryConcern);
+        closeModal('modalProfile');
+        showToast(window.HealthMateI18n ? window.HealthMateI18n.t('profileSaved') : 'Profile updated.');
+      } catch (error) {
+        console.error('Profile changes could not be saved:', error);
+        showToast(window.HealthMateI18n ? window.HealthMateI18n.t('profileSaveError') : 'Profile changes could not be saved.');
       }
-
-      // Re-render UI
-      renderPatientProfile(patientProfile);
-      renderAIRecommendations(patientProfile.primaryConcern);
-      initWellnessTip(patientProfile.primaryConcern);
-
-      closeModal('modalProfile');
-      showToast('Patient profile updated successfully!');
     });
   }
 
@@ -1047,13 +1187,8 @@ function initQuickActionsAndModals(patientProfile, todayHealthData) {
   const btnConfirmLogout = document.getElementById('btnConfirmLogout');
   if (btnConfirmLogout) {
     btnConfirmLogout.addEventListener('click', () => {
-      // Clear session profile
-      try {
-        sessionStorage.removeItem('healthmate_patient_profile');
-      } catch (e) {}
-
       closeModal('modalLogout');
-      navigateToRegistration();
+      window.location.assign('/logout');
     });
   }
 }
@@ -1066,6 +1201,39 @@ function openModal(id) {
 function closeModal(id) {
   const m = document.getElementById(id);
   if (m) m.classList.remove('open');
+}
+
+async function loadAIProviderStatus() {
+  const heading = document.getElementById('aiStatusHeading');
+  const message = document.getElementById('aiStatusMessage');
+  const t = (key) => window.HealthMateI18n ? window.HealthMateI18n.t(key) : key;
+  if (!heading || !message) return;
+
+  heading.textContent = t('aiStatusChecking');
+  message.textContent = t('aiStatusCheckingMessage');
+
+  try {
+    const response = await fetch('/api/ai/status', { credentials: 'same-origin' });
+    const status = await response.json();
+    if (!response.ok || !status.success) {
+      throw new Error(status.message || 'AI status could not be loaded.');
+    }
+
+    if (status.provider === 'gemini' && !status.demo_mode) {
+      heading.textContent = t('aiConnectedGemini');
+      message.textContent = `${t('aiProviderConfigured')} ${status.active_model || ''}`.trim();
+    } else if (status.provider === 'claude' && !status.demo_mode) {
+      heading.textContent = t('aiConnectedClaude');
+      message.textContent = `${t('aiProviderConfigured')} ${status.active_model || ''}`.trim();
+    } else {
+      heading.textContent = t('aiUnavailable');
+      message.textContent = t('aiUnavailableMessage');
+    }
+  } catch (error) {
+    console.error('AI provider status could not be loaded:', error);
+    heading.textContent = t('aiUnavailable');
+    message.textContent = t('aiStatusLoadError');
+  }
 }
 
 /**
@@ -1332,72 +1500,84 @@ function escapeHTML(str) {
  * Explicitly NOT a medical risk score.
  * -----------------------------------------------------------------------------
  */
-async function loadWeeklyComparison() {
+async function loadWeeklyComparison(isDemo = false) {
   try {
-    const res = await fetch('/api/health/weekly-comparison');
-    if (!res.ok) return;
+    const res = await fetch('/api/health/weekly-comparison', { credentials: 'same-origin' });
     const data = await res.json();
-    if (!data.success || !data.comparison) return;
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || 'Weekly comparison could not be loaded.');
+    }
+
+    const metrics = document.querySelector('.comp-metric-grid');
+    const emptyState = document.getElementById('weeklyComparisonEmpty');
+    const t = (key) => window.HealthMateI18n ? window.HealthMateI18n.t(key) : key;
+    if (isDemo) {
+      if (metrics) metrics.hidden = true;
+      if (emptyState) {
+        emptyState.hidden = false;
+        emptyState.setAttribute('data-i18n', 'demoHealthDataHidden');
+        emptyState.textContent = t('demoHealthDataHidden');
+      }
+      return;
+    }
+    if (!data.has_data || !data.comparison) {
+      if (metrics) metrics.hidden = true;
+      if (emptyState) emptyState.hidden = false;
+      return;
+    }
+    if (metrics) metrics.hidden = false;
+    if (emptyState) emptyState.hidden = true;
 
     const comp = data.comparison;
-
     // Sleep
     const elSleepCur = document.getElementById('compValSleepCurrent');
     const elSleepPrev = document.getElementById('compValSleepPrev');
     const elSleepBadge = document.getElementById('compBadgeSleep');
-    const elSleepDesc = document.getElementById('compDescSleep');
-    if (elSleepCur) elSleepCur.textContent = `${comp.sleep.current_week_avg} hrs`;
-    if (elSleepPrev) elSleepPrev.textContent = `Prev: ${comp.sleep.prev_week_avg} hrs`;
+    if (elSleepCur) elSleepCur.textContent = `${comp.sleep.current_week_avg} ${t('hoursAbbrev')}`;
+    if (elSleepPrev) elSleepPrev.textContent = `${t('previousWeek')} ${comp.sleep.prev_week_avg} ${t('hoursAbbrev')}`;
     if (elSleepBadge) {
       const diff = comp.sleep.difference;
-      elSleepBadge.textContent = diff > 0 ? `+${diff} hrs` : `${diff} hrs`;
+      elSleepBadge.textContent = diff > 0 ? `+${diff} ${t('hoursAbbrev')}` : `${diff} ${t('hoursAbbrev')}`;
       elSleepBadge.className = `comp-diff-tag ${diff >= 0 ? 'diff-positive' : 'diff-negative'}`;
     }
-    if (elSleepDesc) elSleepDesc.textContent = comp.sleep.explanation;
 
     // Water
     const elWaterCur = document.getElementById('compValWaterCurrent');
     const elWaterPrev = document.getElementById('compValWaterPrev');
     const elWaterBadge = document.getElementById('compBadgeWater');
-    const elWaterDesc = document.getElementById('compDescWater');
     if (elWaterCur) elWaterCur.textContent = `${comp.water.current_week_avg} L`;
-    if (elWaterPrev) elWaterPrev.textContent = `Prev: ${comp.water.prev_week_avg} L`;
+    if (elWaterPrev) elWaterPrev.textContent = `${t('previousWeek')} ${comp.water.prev_week_avg} L`;
     if (elWaterBadge) {
       const diff = comp.water.difference;
       elWaterBadge.textContent = diff > 0 ? `+${diff} L` : `${diff} L`;
       elWaterBadge.className = `comp-diff-tag ${diff >= 0 ? 'diff-positive' : 'diff-negative'}`;
     }
-    if (elWaterDesc) elWaterDesc.textContent = comp.water.explanation;
 
     // Steps
     const elStepsCur = document.getElementById('compValStepsCurrent');
     const elStepsPrev = document.getElementById('compValStepsPrev');
     const elStepsBadge = document.getElementById('compBadgeSteps');
-    const elStepsDesc = document.getElementById('compDescSteps');
     if (elStepsCur) elStepsCur.textContent = `${comp.steps.current_week_avg.toLocaleString()}`;
-    if (elStepsPrev) elStepsPrev.textContent = `Prev: ${comp.steps.prev_week_avg.toLocaleString()}`;
+    if (elStepsPrev) elStepsPrev.textContent = `${t('previousWeek')} ${comp.steps.prev_week_avg.toLocaleString()}`;
     if (elStepsBadge) {
       const diff = comp.steps.difference;
       elStepsBadge.textContent = diff > 0 ? `+${diff.toLocaleString()}` : `${diff.toLocaleString()}`;
       elStepsBadge.className = `comp-diff-tag ${diff >= 0 ? 'diff-positive' : 'diff-negative'}`;
     }
-    if (elStepsDesc) elStepsDesc.textContent = comp.steps.explanation;
 
     // Exercise
     const elExCur = document.getElementById('compValExerciseCurrent');
     const elExPrev = document.getElementById('compValExercisePrev');
     const elExBadge = document.getElementById('compBadgeExercise');
-    const elExDesc = document.getElementById('compDescExercise');
-    if (elExCur) elExCur.textContent = `${comp.exercise.current_week_avg} min`;
-    if (elExPrev) elExPrev.textContent = `Prev: ${comp.exercise.prev_week_avg} min`;
+    if (elExCur) elExCur.textContent = `${comp.exercise.current_week_avg} ${t('minutesAbbrev')}`;
+    if (elExPrev) elExPrev.textContent = `${t('previousWeek')} ${comp.exercise.prev_week_avg} ${t('minutesAbbrev')}`;
     if (elExBadge) {
       const diff = comp.exercise.difference;
-      elExBadge.textContent = diff > 0 ? `+${diff} min` : `${diff} min`;
+      elExBadge.textContent = diff > 0 ? `+${diff} ${t('minutesAbbrev')}` : `${diff} ${t('minutesAbbrev')}`;
       elExBadge.className = `comp-diff-tag ${diff >= 0 ? 'diff-positive' : 'diff-negative'}`;
     }
-    if (elExDesc) elExDesc.textContent = comp.exercise.explanation;
-
   } catch (err) {
-    console.warn('Could not load weekly lifestyle comparison:', err);
+    console.error('Could not load weekly lifestyle comparison:', err);
+    showDashboardError('weeklyComparisonLoadError');
   }
 }
